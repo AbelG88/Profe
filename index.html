@@ -399,7 +399,7 @@ function vEjercicios(){
   const vols=[['all','Todos'],['T','Técnica'],['J','Juegos'],['A','Arqueros'],['F','Físico'],['X','Agregados']];
   const a=armandoCtx();
   return `${a?`<div class="banner"><span style="flex:1;min-width:0">Agregando a <strong>${esc(a.g.nombre)}</strong> · ${esc(DOWL[a.d.getDay()])} ${a.g.hora}</span><a class="btn sm" href="#armar-${a.k}">Volver a mi sesión</a><button class="btn sm" data-salir-armar="1" style="background:transparent;color:inherit;border:1px solid currentColor">Salir</button></div>`:''}
-  <div class="stack"><h1>Ejercicios</h1><p class="muted">120 fichas del kit con diagrama, más ${D.fichas.filter(esX).length} agregadas para Sub-14 a Sub-17 (marcadas como “Agregado”, con su fuente).</p></div>
+  <div class="stack"><h1>Ejercicios</h1><p class="muted">120 fichas del kit con diagrama, más ${D.fichas.filter(esX).length} agregadas (marcadas como “Agregado”, con su fuente).</p></div>
   <input type="search" id="q" placeholder="Buscar: rondo, tiro, conos, 1 vs 1…" value="${esc(fq)}" aria-label="Buscar ejercicios">
   <div class="eyebrow">Qué querés trabajar</div>
   <div class="chips" role="group" aria-label="Volumen">${vols.map(([k,n])=>`<button class="chip" aria-pressed="${fv===k}" data-vol="${k}">${n}</button>`).join('')}</div>
@@ -425,7 +425,7 @@ function vEjercicio(code){
   return `${a?`<div class="banner"><span style="flex:1;min-width:0">Armando la sesión de <strong>${esc(a.g.nombre)}</strong></span><button class="btn sm ${has?'added':''}" data-add="${code}">${has?'✓ Agregado':'+ Agregar a mi sesión'}</button></div>`:''}
   <section class="stack"><div class="row"><span class="code">${f.code}</span>${volPill(f)}<span class="pill">${esc(subvol(f.code))}</span></div>
    <h1>${esc(f.nombre)}</h1><p><strong>Objetivo:</strong> ${esc(f.objetivo)}</p></section>
-  ${f.img?`<img class="diagram" src="${IMG(f.img)}" alt="Diagrama del ejercicio ${esc(f.nombre)}">`:`<div class="note">Ejercicio agregado: no tiene diagrama del kit. Fuente: <a href="${esc(f.fuente.url)}" target="_blank" rel="noopener">${esc(f.fuente.t)}</a></div>`}
+  ${f.img?`<img class="diagram" src="${IMG(f.img)}" alt="Diagrama del ejercicio ${esc(f.nombre)}">`:''}${esX(f)?`<p class="note">Ejercicio agregado, no es del kit. Fuente: ${f.fuente.url?`<a href="${esc(f.fuente.url)}" target="_blank" rel="noopener">${esc(f.fuente.t)}</a>`:esc(f.fuente.t)}</p>`:''}
   <div class="kv"><div><b>Edad</b>${esc(f.edad)}</div><div><b>Jugadores</b>${esc(f.jugadores)}</div><div><b>Tiempo</b>${esc(f.tiempo)}</div><div><b>Espacio</b>${esc(f.espacio)}</div><div class="wide"><b>Material</b>${esc(f.material)}</div></div>
   <div class="say"><b>Decíselo así</b>“${esc(f.decilo)}”</div>
   <section class="card stack"><h2>Cómo se juega</h2><ol>${f.como.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>
