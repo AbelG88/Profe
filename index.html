@@ -296,6 +296,7 @@ function vHoy(){
   <section class="hero">
     <div class="eyebrow">Tu jornada · ${esc(fechaLarga(dia))}</div>
     <h1>${lista.length?`${lista.length} entrenamiento${lista.length>1?'s':''} · ${Math.floor(totMin/60)?Math.floor(totMin/60)+' h ':''}${totMin%60?totMin%60+' min':''}`:'Día libre'}</h1>
+    <div class="row" style="margin-top:12px"><a class="btn" href="#planificar" style="background:var(--badge);color:var(--badge-fg)">Planificar un entrenamiento</a></div>
     <p>${lista.length?`De ${primero.hora} a ${min2hm(hm2min(ultimo.hora)+ultimo.dur)}. Cada entrenamiento ya tiene su sesión según el tema del mes; podés cambiarla o armar la tuya con las fichas.`:'No tenés grupos que entrenen este día. Elegí otro día de la semana o cargá tus horarios.'}</p>
   </section>
   <div class="week" role="group" aria-label="Semana">
@@ -310,9 +311,9 @@ function vHoy(){
       <div class="hora">${g.hora}<small>${g.dur}'</small></div>
       <div class="stack" style="gap:8px;min-width:0">
         <div class="row" style="gap:6px"><strong style="font-size:16px">${esc(g.nombre)}</strong><span class="pill">${esc(ETAPAS[g.etapa].cat)}</span>${g.lugar?`<span class="muted" style="font-size:13px">· ${esc(g.lugar)}</span>`:''}</div>
-        <a class="row" href="#t-${k}" style="text-decoration:none;gap:8px;flex-wrap:nowrap"><span class="code">${s.propia?'Propia':s.code}</span><span style="flex:1;min-width:0"><strong>${esc(s.titulo)}</strong><br><span class="muted" style="font-size:13px">${p?(s.propia?'Sesión armada por vos':'Elegida por vos'):'Sugerida: '+esc((rowMes(dia,g.etapa)||PLAN[g.etapa][0])[1])} · ${s.dur}'</span></span><span class="muted">›</span></a>
+        <a class="row" href="#t-${k}" style="text-decoration:none;gap:8px;flex-wrap:nowrap"><span class="code">${s.propia?'Propia':s.code}</span><span style="flex:1;min-width:0"><strong>${esc(s.titulo)}</strong><br><span class="muted" style="font-size:13px">${p?(p.tema?'Tema: '+esc(p.tema):s.propia?'Sesión armada por vos':'Elegida por vos'):'Sugerida: '+esc((rowMes(dia,g.etapa)||PLAN[g.etapa][0])[1])} · ${s.dur}'</span></span><span class="muted">›</span></a>
         ${s.bloques.length?barra(s):''}
-        <div class="row" style="gap:6px"><button class="btn sm" data-cancha="${k}" ${s.bloques.length?'':'disabled'}>▶ Modo cancha</button><a class="btn ghost sm" href="#elegir-${k}">Cambiar</a><a class="btn ghost sm" href="#armar-${k}">Armar propia</a><a class="btn ghost sm" href="#equipo-${g.id}">Asistencia</a></div>
+        <div class="row" style="gap:6px"><button class="btn sm" data-cancha="${k}" ${s.bloques.length?'':'disabled'}>▶ Modo cancha</button><a class="btn ghost sm" href="#planificar-${k}">Planificar tema</a><a class="btn ghost sm" href="#elegir-${k}">Cambiar</a><a class="btn ghost sm" href="#equipo-${g.id}">Asistencia</a></div>
       </div></div>`}).join('')}
   </section>
   ${mats.length?`<section class="card stack"><div class="eyebrow">Bolso del día · material para todos los entrenamientos</div><ul>${mats.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></section>`:''}
@@ -334,7 +335,7 @@ function vEntreno(k){
     ${s.objetivo?`<p><strong>Objetivo:</strong> ${esc(s.objetivo)}</p>`:''}
     <p class="muted">${p?(s.propia?'Sesión armada por vos.':'Sesión elegida por vos.'):'Sesión sugerida por el tema del mes: '+esc((rowMes(d,g.etapa)||PLAN[g.etapa][0])[1])+'.'}</p>
     ${s.bloques.length?barra(s):''}
-    <div class="row"><button class="btn" data-cancha="${k}" ${s.bloques.length?'':'disabled'}>▶ Modo cancha</button><a class="btn ghost" href="#elegir-${k}">Cambiar sesión</a><a class="btn ghost" href="#armar-${k}">${s.propia?'Editar':'Armar propia'}</a><a class="btn ghost" href="#equipo-${g.id}">Asistencia</a></div>
+    <div class="row"><button class="btn" data-cancha="${k}" ${s.bloques.length?'':'disabled'}>▶ Modo cancha</button><a class="btn ghost" href="#planificar-${k}">Planificar por tema</a><a class="btn ghost" href="#elegir-${k}">Cambiar sesión</a><a class="btn ghost" href="#armar-${k}">${s.propia?'Editar':'Armar propia'}</a><a class="btn ghost" href="#equipo-${g.id}">Asistencia</a></div>
   </section>${sesionBody(s)}`;
 }
 function vElegir(k){
@@ -422,6 +423,58 @@ function vEjercicio(code){
   <section class="card stack"><h2>Qué corregir</h2><ul>${f.corregir.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
   ${usos.length?`<section class="stack"><div class="eyebrow">Aparece en estas sesiones modelo</div><div class="list">${usos.map(s=>itemSesion(s)).join('')}</div></section>`:''}`;
 }
+
+/* ----- planificar (wizard) ----- */
+const TEMAS=[['Conducción','T','Llevar la pelota pegada, cabeza arriba, cambios de ritmo'],['Pase y control','T','Pase con borde interno, recibir y orientar'],['Regate y 1 vs 1','T','Encarar sin miedo, fintas, duelos'],['Tiro','T','Remate, definición y penales'],['Juego aéreo y habilidades','T','Malabares, cabeceo adaptado, desafíos'],
+ ['Rondos','J','Pasar, mostrarse y presionar en espacio chico'],['Juegos de posesión','J','Tener la pelota en equipo y cambiar de juego'],['Finalización','J','Superioridades 2 vs 1, 3 vs 2 y llegada al arco'],['Juegos reducidos y partidos con reglas','J','Partidos con condiciones que enseñan'],['Transiciones y defensa','J','Defender, recuperar y salir rápido']];
+const RELA={'Conducción':'Juegos reducidos y partidos con reglas','Pase y control':'Rondos','Regate y 1 vs 1':'Transiciones y defensa','Tiro':'Finalización','Juego aéreo y habilidades':'Juegos reducidos y partidos con reglas',
+ 'Rondos':'Pase y control','Juegos de posesión':'Pase y control','Finalización':'Tiro','Juegos reducidos y partidos con reglas':'Conducción','Transiciones y defensa':'Regate y 1 vs 1'};
+let wz={paso:1,g:null,d:null,tema:null,seed:1,prop:null};
+function rnd(seed){let x=seed%2147483647||1;return()=>(x=x*16807%2147483647)/2147483647}
+function aptas(tipo,e,extra){const [a,b]=ETAPAS[e].rango;return D.fichas.filter(f=>(tipo?subvol(f.code)===tipo:true)&&f.rango[0]<=b&&f.rango[1]>=a&&(!extra||extra(f)))}
+function pickN(arr,n,r,usadas){const pool=arr.filter(f=>!usadas.has(f.code));const out=[];const c=pool.slice();while(out.length<n&&c.length){out.push(c.splice(Math.floor(r()*c.length),1)[0])}out.forEach(f=>usadas.add(f.code));return out}
+function generar(g,d,tema,seed){
+  const r=rnd(seed*7919+(+ymd(d))%100000+g.id.length*31);const e=g.etapa;const us=new Set(['J22','J29','F08']);
+  const t=TEMAS.find(x=>x[0]===tema);const porEj={1:8,2:10,3:12,4:12}[e];
+  const calor=pickN(aptas('Entradas en calor jugadas',e,f=>!['F07','F08'].includes(f.code)),1,r,us);
+  let principal,complemento;
+  if(t[1]==='T'){principal=pickN(aptas(tema,e),e===1?2:2,r,us);complemento=pickN(aptas(RELA[tema],e,f=>f.code!=='J22'&&f.code!=='J29'),1,r,us)}
+  else{complemento=pickN(aptas(RELA[tema],e),1,r,us);principal=pickN(aptas(tema,e,f=>f.code!=='J22'&&f.code!=='J29'),2,r,us)}
+  const bl=[];
+  calor.forEach(f=>bl.push({code:f.code,min:e>=3?10:8,fase:'Entrada en calor'}));
+  if(t[1]==='T'){principal.forEach(f=>bl.push({code:f.code,min:porEj,fase:'Técnica'}));complemento.forEach(f=>bl.push({code:f.code,min:porEj,fase:'Juego'}))}
+  else{complemento.forEach(f=>bl.push({code:f.code,min:porEj,fase:'Técnica'}));principal.forEach(f=>bl.push({code:f.code,min:porEj+2,fase:'Juego'}))}
+  const calma=5, usado=bl.reduce((a,b)=>a+b.min,0)+calma+5;
+  bl.push({code:e===1?'J22':'J29',min:Math.max(12,g.dur-usado),fase:'Partido'});
+  bl.push({code:'F08',min:calma,fase:'Vuelta a la calma'});
+  const main=(t[1]==='T'?principal:principal)[0];
+  return {tipo:'propia',tema,titulo:tema,objetivo:main?main.objetivo:t[2],bloques:bl,cierre:'¿Qué aprendimos hoy de '+tema.toLowerCase()+'? ¿Quién se animó a algo nuevo?'};
+}
+function proximosDias(g,n){const out=[];const d=new Date();d.setHours(0,0,0,0);for(let i=0;out.length<n&&i<60;i++){const x=new Date(d);x.setDate(d.getDate()+i);if(g.dias.includes(x.getDay()))out.push(x)}return out}
+function vPlanificar(pre){
+  if(pre){const {d,g}=parseKey(pre);if(g){wz={paso:3,g:g.id,d:ymd(d),tema:null,seed:1,prop:null}}}
+  const g=wz.g&&grupo(wz.g), d=wz.d&&fromYmd(wz.d);
+  const pasos=['Grupo','Día','Temática','Listo'];
+  const head=`<div class="stack"><div class="eyebrow">Planificar · paso ${wz.paso} de 4</div><div class="fm-steps" style="--x:0">${pasos.map((_,i)=>`<span style="background:${i<wz.paso?'var(--pitch)':'var(--line)'}"></span>`).join('')}</div></div>`;
+  if(wz.paso===1) return head+`<h1>¿Qué grupo querés planificar?</h1>
+    <div class="list">${grupos().map(x=>`<button class="item" data-wz-g="${x.id}"><span class="code">${x.hora}</span><div><div class="t">${esc(x.nombre)}</div><div class="s">${esc(ETAPAS[x.etapa].cat)} · ${x.dias.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(y=>DOW[y]).join(', ')} · ${x.dur}'</div></div><span class="muted">›</span></button>`).join('')}</div>
+    <a class="btn ghost sm" href="#grupo-nuevo" style="justify-self:start">+ Agregar grupo</a>`;
+  if(wz.paso===2) return head+`<h1>¿Qué día?</h1><p class="muted">${esc(g.nombre)} entrena ${g.dias.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(y=>DOWL[y]).join(', ')} a las ${g.hora}.</p>
+    <div class="list">${proximosDias(g,8).map(x=>{const p=planDe(keyOf(x,g));return `<button class="item" data-wz-d="${ymd(x)}"><span class="code">${DOW[x.getDay()]}</span><div><div class="t">${esc(fechaLarga(x))}</div><div class="s">${p?(p.tema?'Ya planificado: '+esc(p.tema):'Ya tiene sesión elegida'):'Sin planificar'}</div></div><span class="muted">›</span></button>`}).join('')}</div>
+    <button class="btn ghost sm" data-wz-back="1" style="justify-self:start">‹ Cambiar grupo</button>`;
+  if(wz.paso===3) return head+`<h1>¿Qué querés trabajar el ${esc(fechaLarga(d))}?</h1><p class="muted">${esc(g.nombre)} · ${esc(ETAPAS[g.etapa].cat)} · ${g.dur}'</p>
+    <div class="eyebrow">Técnica</div><div class="list">${TEMAS.filter(t=>t[1]==='T').map(t=>temaBtn(t,g)).join('')}</div>
+    <div class="eyebrow">Juego y táctica</div><div class="list">${TEMAS.filter(t=>t[1]==='J').map(t=>temaBtn(t,g)).join('')}</div>
+    <button class="btn ghost sm" data-wz-back="2" style="justify-self:start">‹ Cambiar día</button>`;
+  const s=propiaASesion(wz.prop,g);const tot=s.dur;
+  return head+`<h1>${esc(wz.tema)} para ${esc(g.nombre)}</h1>
+    <p class="muted">${esc(fechaLarga(d))} · ${g.hora} · ${tot}' de ${g.dur}'. Ejercicios del kit elegidos para ${esc(ETAPAS[g.etapa].cat)}.</p>
+    ${barra(s)}
+    <div class="row"><button class="btn" data-wz-save="1">Guardar en la agenda</button><button class="btn ghost" data-wz-otra="1">↻ Otra opción</button><button class="btn ghost" data-wz-save="2">Guardar y ajustar</button></div>
+    ${sesionBody(s)}
+    <button class="btn ghost sm" data-wz-back="3" style="justify-self:start">‹ Cambiar temática</button>`;
+}
+function temaBtn(t,g){const n=aptas(t[0],g.etapa).length;return `<button class="item" data-wz-t="${esc(t[0])}" ${n?'':'disabled style="opacity:.5"'}><div><div class="t">${esc(t[0])}</div><div class="s">${esc(t[2])} · ${n} ejercicio${n===1?'':'s'} para su edad</div></div><span class="muted">›</span></button>`}
 /* ----- grupos ----- */
 function vGrupos(){
   const gs=grupos();
@@ -554,7 +607,7 @@ function applyTheme(){const t=store.get('theme','system');if(t==='system')docume
 function render(){
   if(!D)return;
   const h=(location.hash||'#hoy').slice(1);let html,tab;
-  const R=[['hoy',vHoy,'hoy'],['t-',vEntreno,'hoy'],['elegir-',vElegir,'hoy'],['armar-',vArmar,'hoy'],['sesiones',vSesiones,'sesiones'],['s-',vSesion,'sesiones'],
+  const R=[['hoy',vHoy,'hoy'],['planificar',()=>{if(!wz.g)wz.paso=1;return vPlanificar()},'hoy'],['planificar-',vPlanificar,'hoy'],['t-',vEntreno,'hoy'],['elegir-',vElegir,'hoy'],['armar-',vArmar,'hoy'],['sesiones',vSesiones,'sesiones'],['s-',vSesion,'sesiones'],
    ['ejercicios',vEjercicios,'ejercicios'],['e-',vEjercicio,'ejercicios'],['equipo-',vEquipo,'equipo'],['equipo',()=>vEquipo(),'equipo'],['grupos',vGrupos,'mas'],['grupo-',vGrupo,'mas'],
    ['plan',vPlan,'mas'],['charlas',vCharlas,'mas'],['guias',vGuias,'mas'],['g-',vGuia,'mas'],['ajustes',vAjustes,'mas'],['mas',vMas,'mas']];
   const r=h?R.find(([p])=>p.endsWith('-')?h.startsWith(p):h===p):R[0];
@@ -562,6 +615,7 @@ function render(){
   $('#view').innerHTML=html;
   document.querySelectorAll('.nav a').forEach(a=>{a.removeAttribute('aria-current');if(a.dataset.k===tab)a.setAttribute('aria-current','page')});
   $('#back').hidden=!/^(s-|e-|g-|t-|elegir-|armar-|grupo|plan|charlas|guias|ajustes)/.test(h);
+  if(h.startsWith('planificar-'))history.replaceState(null,'','#planificar');
   if(h==='ejercicios'){filtrarEj();const q=$('#q');q.addEventListener('input',()=>{fq=q.value;store.set('fq',fq);filtrarEj()})}
   const add=$('#add');if(add)add.addEventListener('submit',e=>{e.preventDefault();const v=$('#nuevo').value.trim();if(!v)return;saveTeam($('[data-team]').dataset.team,T=>T.jug.push(v))});
   const gf=$('#gform');if(gf)gf.addEventListener('submit',e=>{e.preventDefault();
@@ -574,8 +628,14 @@ let lastHash='';
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);lastHash=location.hash.slice(1)});
 $('#back').addEventListener('click',()=>{if(history.length>1)history.back();else location.hash='#hoy'});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-cancha],[data-etapa],[data-vol],[data-fe],[data-cf],[data-att],[data-del],[data-theme-set],[data-wipe],[data-dia],[data-semana],[data-pick],[data-add],[data-mv],[data-rm],[data-descartar],[data-salir-armar],[data-gdel],[data-ft]');if(!t)return;
+  const t=e.target.closest('[data-cancha],[data-etapa],[data-vol],[data-fe],[data-cf],[data-att],[data-del],[data-theme-set],[data-wipe],[data-dia],[data-semana],[data-pick],[data-add],[data-mv],[data-rm],[data-descartar],[data-salir-armar],[data-gdel],[data-ft],[data-wz-g],[data-wz-d],[data-wz-t],[data-wz-back],[data-wz-otra],[data-wz-save]');if(!t)return;
   const ds=t.dataset;
+  if(ds.wzG){wz={paso:2,g:ds.wzG,d:null,tema:null,seed:1,prop:null};render();scrollTo(0,0);return}
+  if(ds.wzD){wz.d=ds.wzD;wz.paso=3;render();scrollTo(0,0);return}
+  if(ds.wzT){wz.tema=ds.wzT;wz.seed=1;wz.prop=generar(grupo(wz.g),fromYmd(wz.d),wz.tema,1);wz.paso=4;render();scrollTo(0,0);return}
+  if(ds.wzBack){wz.paso=+ds.wzBack;render();return}
+  if(ds.wzOtra){wz.seed++;wz.prop=generar(grupo(wz.g),fromYmd(wz.d),wz.tema,wz.seed);render();return}
+  if(ds.wzSave){const g=grupo(wz.g),d=fromYmd(wz.d),k=keyOf(d,g);setPlan(k,wz.prop);dia=d;const go=ds.wzSave==='2'?'#armar-'+k:'#t-'+k;wz={paso:1,g:null,d:null,tema:null,seed:1,prop:null};location.hash=go;return}
   if(ds.cancha)abrirCancha(ds.cancha);
   else if(ds.dia){dia=fromYmd(ds.dia);render()}
   else if(ds.semana){dia=new Date(dia);dia.setDate(dia.getDate()+(+ds.semana));render()}
