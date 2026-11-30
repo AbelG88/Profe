@@ -7,7 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Kit Profe Formativo</title>
+<title>Profe</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
@@ -172,10 +172,10 @@ select,input[type=time],input[type=number]{width:100%;border:1px solid var(--lin
 
 <header class="top"><div class="top-in">
   <button class="back" id="back" aria-label="Volver" hidden>‹</button>
-  <div class="brand">Kit Profe<small>Formativo</small></div>
+  <div class="brand">Profe<small>Fútbol formativo</small></div>
 </div></header>
 
-<main id="view"><div class="card">Cargando el kit…</div></main>
+<main id="view"><div class="card">Cargando…</div></main>
 
 <nav class="nav" aria-label="Secciones"><div class="nav-in">
   <a href="#hoy" data-k="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Jornada</a>
@@ -217,10 +217,10 @@ const PLAN={
  5:[['Marzo','Pretemporada: prevención y posesión',['S26','S25']],['Abril','Posesión y tercer hombre',['S25']],['Mayo','Presión tras pérdida',['S26']],['Junio','Duelos y finalización',['S27']],['Julio','Salida desde el fondo y bloque',['S28']],['Agosto','Posesión + presión',['S25','S26']],['Septiembre','Finalización',['S27','S25']],['Octubre','Salida y defensa',['S28','S26']],['Noviembre','Repaso y torneo',['S25','S26','S27','S28']],['Diciembre','Cierre de temporada',['S27','S25']]],
  6:[['Marzo','Pretemporada: fuerza y prevención',['S32','S29']],['Abril','Cambio de orientación',['S29']],['Mayo','Contrapresión e intensidad',['S30']],['Junio','Ataque y contraataque',['S31']],['Julio','Fuerza y juego aéreo',['S32']],['Agosto','Posesión + presión',['S29','S30']],['Septiembre','Finalización',['S31','S29']],['Octubre','Intensidad de partido',['S30','S31']],['Noviembre','Repaso y torneo',['S29','S30','S31','S32']],['Diciembre','Cierre de temporada',['S31','S29']]]
 };
-const VOLS={T:{n:'Técnica individual',v:2},J:{n:'Juegos reducidos y táctica',v:3},A:{n:'Arqueros',v:4},F:{n:'Preparación física',v:5},X:{n:'Agregados (no son del kit)',v:0}};
+const VOLS={T:{n:'Técnica individual',v:2},J:{n:'Juegos reducidos y táctica',v:3},A:{n:'Arqueros',v:4},F:{n:'Preparación física',v:5},X:{n:'Agregados',v:0}};
 const tipoEnVol=(x,v)=>v==='all'||(v==='X'?D.fichas.some(f=>esX(f)&&f.tipo===x[3]):x[0]===v);
 const esX=f=>f&&f.origen==='agregado';
-const volPill=f=>esX(f)?`<span class="pill x">Agregado · no es del kit</span>`:`<span class="pill">Vol. ${VOLS[f.code[0]].v}</span>`;
+const volPill=f=>esX(f)?`<span class="pill x">Agregado</span>`:`<span class="pill">${VOLS[f.code[0]].n}</span>`;
 const SUBVOL=[['T',1,8,'Conducción'],['T',9,18,'Pase y control'],['T',19,27,'Regate y 1 vs 1'],['T',28,34,'Tiro'],['T',35,40,'Juego aéreo y habilidades'],
  ['J',1,7,'Rondos'],['J',8,14,'Juegos de posesión'],['J',15,21,'Finalización'],['J',22,29,'Juegos reducidos y partidos con reglas'],['J',30,40,'Transiciones y defensa'],
  ['A',1,4,'Técnica básica'],['A',5,7,'Atajadas, salidas y centros'],['A',8,16,'Juego con el pie, comunicación y circuito'],
@@ -229,13 +229,13 @@ const subvol=c=>{if(F[c]&&F[c].tipo)return F[c].tipo;const n=+c.slice(1);const r
 const FASES=['Entrada en calor','Técnica','Juego','Partido','Arqueros','Vuelta a la calma'];
 const faseDe=c=>({F:'Entrada en calor',T:'Técnica',J:'Juego',A:'Arqueros'}[c[0]]);
 const GUIAS=[
- ['Volumen 1 · Planificación',[['a4','Cómo usar el kit en 5 minutos'],['a5','Las 4 etapas'],['a6','La sesión ideal en 5 partes'],['a7','Planificación de la temporada (1)'],['a8','Planificación de la temporada (2)'],['a9','Tu semana: 1, 2 o 3 entrenamientos'],['a38','Cómo crear tus propias sesiones']]],
- ['Volúmenes 2 a 5 · Cómo enseñar',[['a42','Cómo enseñar técnica a chicos'],['a68','Por qué jugar en espacios reducidos'],['b3','El arquero en el fútbol formativo'],['b15','Qué entrenar físicamente en cada edad'],['b24','Fuerza, prevención y resistencia'],['b28','Hidratación, calor y descanso']]],
- ['Volumen 6 · Grupo, padres y partidos',[['b32','Tu rol como profe formativo'],['b33','El primer día y las normas del grupo'],['b34','Cómo hablarles para que aprendan'],['b35','Motivación y los chicos “difíciles”'],['b36','Los padres: tu mejor aliado'],['b37','Partidos: convocatoria, minutos y charlas'],['b38','Situaciones difíciles: guía rápida'],['b39','Cuidado y protección de los chicos']]],
- ['Bono 1 · Fichas imprimibles',[['b43','Cómo usar las fichas'],['b44','Ficha de sesión'],['b46','Planificación del mes'],['b47','Cancha táctica en blanco']]],
- ['Bono 2 · Planillas',[['b51','Para qué sirve cada planilla'],['b52','Asistencia'],['b53','Minutos jugados'],['b54','Evaluación Sub-6/7'],['b55','Evaluación Sub-8/9'],['b56','Evaluación Sub-10/11'],['b57','Evaluación Sub-12/13'],['b58','Test de campo'],['b59','Desafíos de habilidad']]],
- ['Bono 3 y 4 · Charlas y reglamento',[['b63','Cómo dar una charla que funcione'],['b71','Formatos de juego por edad'],['b72','Reglas adaptadas para entrenar'],['b73','Reglamento de fair play del equipo']]],
- ['Bono 5 · Primeros auxilios',[['b77','Antes de la temporada'],['b78','Lesiones y situaciones comunes'],['b79','Protocolo ante golpes en la cabeza'],['b80','Ficha médica y plan de emergencia']]]
+ ['Planificación',[['a5','Las 4 etapas'],['a6','La sesión ideal en 5 partes'],['a7','Planificación de la temporada (1)'],['a8','Planificación de la temporada (2)'],['a9','Tu semana: 1, 2 o 3 entrenamientos'],['a38','Cómo crear tus propias sesiones']]],
+ ['Cómo enseñar',[['a42','Cómo enseñar técnica a chicos'],['a68','Por qué jugar en espacios reducidos'],['b3','El arquero en el fútbol formativo'],['b15','Qué entrenar físicamente en cada edad'],['b24','Fuerza, prevención y resistencia'],['b28','Hidratación, calor y descanso']]],
+ ['Grupo, padres y partidos',[['b32','Tu rol como profe formativo'],['b33','El primer día y las normas del grupo'],['b34','Cómo hablarles para que aprendan'],['b35','Motivación y los chicos “difíciles”'],['b36','Los padres: tu mejor aliado'],['b37','Partidos: convocatoria, minutos y charlas'],['b38','Situaciones difíciles: guía rápida'],['b39','Cuidado y protección de los chicos']]],
+ ['Fichas imprimibles',[['b43','Cómo usar las fichas'],['b44','Ficha de sesión'],['b46','Planificación del mes'],['b47','Cancha táctica en blanco']]],
+ ['Planillas',[['b51','Para qué sirve cada planilla'],['b52','Asistencia'],['b53','Minutos jugados'],['b54','Evaluación Sub-6/7'],['b55','Evaluación Sub-8/9'],['b56','Evaluación Sub-10/11'],['b57','Evaluación Sub-12/13'],['b58','Test de campo'],['b59','Desafíos de habilidad']]],
+ ['Charlas y reglamento',[['b63','Cómo dar una charla que funcione'],['b71','Formatos de juego por edad'],['b72','Reglas adaptadas para entrenar'],['b73','Reglamento de fair play del equipo']]],
+ ['Primeros auxilios',[['b77','Antes de la temporada'],['b78','Lesiones y situaciones comunes'],['b79','Protocolo ante golpes en la cabeza'],['b80','Ficha médica y plan de emergencia']]]
 ];
 const PHASECOL=['#f2c230','#2f8a50','#4b9fd6','#1f6b3a','#9db0a2','#b4471f'];
 const EJ_GRUPOS=[
@@ -367,7 +367,7 @@ function vArmar(k){
   store.set('armando',k);
   const tot=p.bloques.reduce((a,b)=>a+(+b.min||0),0);
   return `<div class="stack"><div class="eyebrow">${esc(g.nombre)} · ${esc(fechaLarga(d))} · ${g.hora}</div><h1>Armá tu sesión</h1>
-    <p class="muted">Arrancás con los ejercicios de la sesión sugerida. Cambiá minutos, sacá o sumá fichas del kit.</p></div>
+    <p class="muted">Arrancás con los ejercicios de la sesión sugerida. Cambiá minutos, sacá o sumá ejercicios.</p></div>
    <div class="card stack">
     <label class="field"><span>Nombre de la sesión</span><input type="text" id="ptit" value="${esc(p.titulo)}" data-pf="titulo"></label>
     <label class="field"><span>Objetivo del día</span><input type="text" id="pobj" value="${esc(p.objetivo||'')}" placeholder="Ej.: que se animen a encarar" data-pf="objetivo"></label>
@@ -383,13 +383,13 @@ function vArmar(k){
 }
 function vSesiones(){
   const tabs=ETS.map(e=>`<button class="chip" aria-pressed="${e===etapa}" data-etapa="${e}">${ETAPAS[e].cat}</button>`).join('');
-  return `<div class="stack"><h1>Sesiones modelo</h1><p class="muted">${ETAPAS[etapa].agregado?'Sesiones agregadas para adolescentes (no son del kit), armadas con ejercicios de FIFA Training Centre y estudios de juegos reducidos.':'24 sesiones del kit, 6 por etapa: entrada en calor, técnica, juego, partido y cierre.'}</p></div>
+  return `<div class="stack"><h1>Sesiones modelo</h1><p class="muted">${ETAPAS[etapa].agregado?'Sesiones agregadas para adolescentes, armadas con ejercicios de FIFA Training Centre y estudios de juegos reducidos.':'24 sesiones base, 6 por etapa: entrada en calor, técnica, juego, partido y cierre.'}</p></div>
   <div class="chips" role="group" aria-label="Etapa">${tabs}</div>
   <div class="list">${D.sesiones.filter(s=>s.etapa===etapa).map(s=>itemSesion(s)).join('')}</div>`;
 }
 function vSesion(code){
   const s=S[code]; if(!s) return vNo();
-  return `<section class="stack"><div class="row"><span class="code">${s.code}</span>${s.origen?'<span class="pill x">Agregada · no es del kit</span>':''}<span class="pill">${esc(ETAPAS[s.etapa].cat)}</span><span class="pill">${s.dur}'</span><span class="pill">${esc(s.tema)}</span></div>
+  return `<section class="stack"><div class="row"><span class="code">${s.code}</span>${s.origen?'<span class="pill x">Agregada</span>':''}<span class="pill">${esc(ETAPAS[s.etapa].cat)}</span><span class="pill">${s.dur}'</span><span class="pill">${esc(s.tema)}</span></div>
     <h1>${esc(s.titulo)}</h1><p><strong>Objetivo del día:</strong> ${esc(s.objetivo)}</p>${barra(s)}
     <div class="row"><button class="btn" data-cancha="${s.code}">▶ Modo cancha</button></div></section>${sesionBody(s)}`;
 }
@@ -399,7 +399,7 @@ function vEjercicios(){
   const vols=[['all','Todos'],['T','Técnica'],['J','Juegos'],['A','Arqueros'],['F','Físico'],['X','Agregados']];
   const a=armandoCtx();
   return `${a?`<div class="banner"><span style="flex:1;min-width:0">Agregando a <strong>${esc(a.g.nombre)}</strong> · ${esc(DOWL[a.d.getDay()])} ${a.g.hora}</span><a class="btn sm" href="#armar-${a.k}">Volver a mi sesión</a><button class="btn sm" data-salir-armar="1" style="background:transparent;color:inherit;border:1px solid currentColor">Salir</button></div>`:''}
-  <div class="stack"><h1>Ejercicios</h1><p class="muted">120 fichas del kit con diagrama, más ${D.fichas.filter(esX).length} agregadas (marcadas como “Agregado”, con su fuente).</p></div>
+  <div class="stack"><h1>Ejercicios</h1><p class="muted">${D.fichas.length} ejercicios con diagrama, la frase para explicarlo y qué corregir. Los marcados “Agregado” traen su fuente.</p></div>
   <input type="search" id="q" placeholder="Buscar: rondo, tiro, conos, 1 vs 1…" value="${esc(fq)}" aria-label="Buscar ejercicios">
   <div class="eyebrow">Qué querés trabajar</div>
   <div class="chips" role="group" aria-label="Volumen">${vols.map(([k,n])=>`<button class="chip" aria-pressed="${fv===k}" data-vol="${k}">${n}</button>`).join('')}</div>
@@ -425,7 +425,7 @@ function vEjercicio(code){
   return `${a?`<div class="banner"><span style="flex:1;min-width:0">Armando la sesión de <strong>${esc(a.g.nombre)}</strong></span><button class="btn sm ${has?'added':''}" data-add="${code}">${has?'✓ Agregado':'+ Agregar a mi sesión'}</button></div>`:''}
   <section class="stack"><div class="row"><span class="code">${f.code}</span>${volPill(f)}<span class="pill">${esc(subvol(f.code))}</span></div>
    <h1>${esc(f.nombre)}</h1><p><strong>Objetivo:</strong> ${esc(f.objetivo)}</p></section>
-  ${f.img?`<img class="diagram" src="${IMG(f.img)}" alt="Diagrama del ejercicio ${esc(f.nombre)}">`:''}${esX(f)?`<p class="note">Ejercicio agregado, no es del kit. Fuente: ${f.fuente.url?`<a href="${esc(f.fuente.url)}" target="_blank" rel="noopener">${esc(f.fuente.t)}</a>`:esc(f.fuente.t)}</p>`:''}
+  ${f.img?`<img class="diagram" src="${IMG(f.img)}" alt="Diagrama del ejercicio ${esc(f.nombre)}">`:''}${esX(f)?`<p class="note">Ejercicio agregado. Fuente: ${f.fuente.url?`<a href="${esc(f.fuente.url)}" target="_blank" rel="noopener">${esc(f.fuente.t)}</a>`:esc(f.fuente.t)}</p>`:''}
   <div class="kv"><div><b>Edad</b>${esc(f.edad)}</div><div><b>Jugadores</b>${esc(f.jugadores)}</div><div><b>Tiempo</b>${esc(f.tiempo)}</div><div><b>Espacio</b>${esc(f.espacio)}</div><div class="wide"><b>Material</b>${esc(f.material)}</div></div>
   <div class="say"><b>Decíselo así</b>“${esc(f.decilo)}”</div>
   <section class="card stack"><h2>Cómo se juega</h2><ol>${f.como.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>
@@ -480,7 +480,7 @@ function vPlanificar(pre){
     <button class="btn ghost sm" data-wz-back="2" style="justify-self:start">‹ Cambiar día</button>`;
   const s=propiaASesion(wz.prop,g);const tot=s.dur;
   return head+`<h1>${esc(wz.tema)} para ${esc(g.nombre)}</h1>
-    <p class="muted">${esc(fechaLarga(d))} · ${g.hora} · ${tot}' de ${g.dur}'. ${g.etapa>=5?'Más exigencia: bloques de 15\', calentamiento de prevención y ejercicios agregados para adolescentes (marcados “Agregado”)':'Ejercicios del kit elegidos para '+esc(ETAPAS[g.etapa].cat)}.</p>
+    <p class="muted">${esc(fechaLarga(d))} · ${g.hora} · ${tot}' de ${g.dur}'. ${g.etapa>=5?'Más exigencia: bloques de 15\', calentamiento de prevención y ejercicios agregados para adolescentes (marcados “Agregado”)':'Ejercicios elegidos para '+esc(ETAPAS[g.etapa].cat)}.</p>
     ${barra(s)}
     <div class="row"><button class="btn" data-wz-save="1">Guardar en la agenda</button><button class="btn ghost" data-wz-otra="1">↻ Otra opción</button><button class="btn ghost" data-wz-save="2">Guardar y ajustar</button></div>
     ${sesionBody(s)}
@@ -518,7 +518,7 @@ let sw={paso:1,tipos:[]};
 function vSetup(){
   const pasos=['Tus grupos','Días y horarios'];
   const head=`<div class="stack"><div class="eyebrow">Configurar mis grupos · paso ${sw.paso} de 2</div><div class="fm-steps">${pasos.map((_,i)=>`<span style="background:${i<sw.paso?'var(--pitch)':'var(--line)'}"></span>`).join('')}</div></div>`;
-  if(sw.paso===1) return head+`<h1>¿Qué grupos tenés a cargo?</h1><p class="muted">Marcá todos los que entrenás. Con los grupos adolescentes la app suma ejercicios más exigentes, agregados aparte del kit.</p>
+  if(sw.paso===1) return head+`<h1>¿Qué grupos tenés a cargo?</h1><p class="muted">Marcá todos los que entrenás. Con los grupos adolescentes la app suma ejercicios más exigentes, marcados como agregados.</p>
    <div class="list">${ETS.map(e=>{const on=sw.tipos.includes(e);return `<button class="item" data-sw-t="${e}" aria-pressed="${on}" style="${on?'border-color:var(--pitch);box-shadow:inset 0 0 0 2px var(--pitch)':''}"><span class="code">${on?'✓':'+'}</span><div><div class="t">${TIPOS_G[e]} · ${esc(ETAPAS[e].cat)}</div><div class="s">${esc(ETAPAS[e].edad)} · ${esc(ETAPAS[e].prioridad)}</div></div>${ETAPAS[e].agregado?'<span class="pill x">Más exigencia</span>':''}</button>`}).join('')}</div>
    <div class="row"><button class="btn" data-sw-next="1" ${sw.tipos.length?'':'disabled style="opacity:.5"'}>Siguiente</button>${!store.get('setup',null)?`<button class="btn ghost" data-sw-skip="1">Ahora no, ver con ejemplos</button>`:`<a class="btn ghost" href="#mas">Cancelar</a>`}</div>`;
   const ts=sw.tipos.slice().sort();
@@ -562,16 +562,16 @@ function vMas(){
    ${t('#grupos','Mis grupos y horarios','Categorías, días, horas y lugar de cada entrenamiento.')}
    ${t('#plan','Temporada','Tema de cada mes y qué necesita cada edad.')}
    ${t('#charlas','Charlas','40 charlas de valores para el cierre.')}
-   ${t('#guias','Guías y bonos','Padres, partidos, primeros auxilios, reglamento y planillas.')}
+   ${t('#guias','Guías','Padres, partidos, primeros auxilios, reglamento y planillas.')}
    ${t('#ajustes','Tema y datos','Modo claro u oscuro, y borrar los datos de este celular.')}</div>`;
 }
-function vGuias(){return `<h1>Guías y bonos</h1>${GUIAS.map(([g,ps])=>`<section class="stack"><div class="eyebrow">${esc(g)}</div><div class="list">${ps.map(([k,n])=>`<a class="item" href="#g-${k}"><div><div class="t">${esc(n)}</div></div><span class="muted">›</span></a>`).join('')}</div></section>`).join('')}`}
+function vGuias(){return `<h1>Guías</h1>${GUIAS.map(([g,ps])=>`<section class="stack"><div class="eyebrow">${esc(g)}</div><div class="list">${ps.map(([k,n])=>`<a class="item" href="#g-${k}"><div><div class="t">${esc(n)}</div></div><span class="muted">›</span></a>`).join('')}</div></section>`).join('')}`}
 function vGuia(k){
   let name='',grp='',all=[];GUIAS.forEach(([g,ps])=>ps.forEach(p=>{all.push(p);if(p[0]===k){name=p[1];grp=g}}));
   if(!name) return vNo();
   const i=all.findIndex(p=>p[0]===k),prev=all[i-1],next=all[i+1];
   return `<div class="stack"><div class="eyebrow">${esc(grp)}</div><h1>${esc(name)}</h1></div>
-   <img class="page-img" src="pg/${k}.webp" alt="Página del kit: ${esc(name)}">
+   <img class="page-img" src="pg/${k}.webp" alt="${esc(name)}">
    <div class="row" style="justify-content:space-between">${prev?`<a class="btn ghost sm" href="#g-${prev[0]}">‹ ${esc(prev[1])}</a>`:'<span></span>'}${next?`<a class="btn ghost sm" href="#g-${next[0]}">${esc(next[1])} ›</a>`:''}</div>`;
 }
 /* ----- asistencia por grupo ----- */
@@ -715,7 +715,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fm)cerrarCancha()});
 applyTheme();
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('extra.json').then(r=>r.json()).catch(()=>({fichas:[],sesiones:[]}))]).then(([j,x])=>{j.fichas=j.fichas.concat(x.fichas);j.sesiones=j.sesiones.concat(x.sesiones);D=j;j.fichas.forEach(f=>F[f.code]=f);j.sesiones.forEach(s=>S[s.code]=s);lastHash=location.hash.slice(1);if(!store.get('setup',null)&&!store.get('grupos',null)&&!/^#?(setup|e-|s-|g-)/.test(location.hash)){location.hash='#setup'}render()})
- .catch(()=>{$('#view').innerHTML='<div class="card">No se pudo cargar el contenido del kit. Recargá la página.</div>'});
+ .catch(()=>{$('#view').innerHTML='<div class="card">No se pudo cargar el contenido. Recargá la página.</div>'});
 })();
 </script>
 
