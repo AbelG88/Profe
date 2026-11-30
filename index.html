@@ -218,9 +218,14 @@ const PLAN={
  6:[['Marzo','Pretemporada: fuerza y prevención',['S32','S29']],['Abril','Cambio de orientación',['S29']],['Mayo','Contrapresión e intensidad',['S30']],['Junio','Ataque y contraataque',['S31']],['Julio','Fuerza y juego aéreo',['S32']],['Agosto','Posesión + presión',['S29','S30']],['Septiembre','Finalización',['S31','S29']],['Octubre','Intensidad de partido',['S30','S31']],['Noviembre','Repaso y torneo',['S29','S30','S31','S32']],['Diciembre','Cierre de temporada',['S31','S29']]]
 };
 const VOLS={T:{n:'Técnica individual',v:2},J:{n:'Juegos reducidos y táctica',v:3},A:{n:'Arqueros',v:4},F:{n:'Preparación física',v:5},X:{n:'Agregados',v:0}};
-const tipoEnVol=(x,v)=>v==='all'||(v==='X'?D.fichas.some(f=>esX(f)&&f.tipo===x[3]):x[0]===v);
+const enVol=(f,v)=>v==='all'||(v.startsWith('pk:')?f.pack===v.slice(3):v==='X'?(esX(f)&&!f.pack):(!esX(f)&&f.code[0]===v));
+const packNombre=id=>{const p=CAT.packs.find(x=>x.id===id);return p?p.nombre:id};
+const volDe=f=>f.pack?'Pack '+packNombre(f.pack):esX(f)?'Agregados':VOLS[f.code[0]].n;
+function tiposDe(v){if(v.length===1&&v!=='X')return SUBVOL.filter(x=>x[0]===v).map(x=>[x[3],x[3]]);
+  const base=v==='all'?SUBVOL.map(x=>[x[3],(x[0]==='A'?'Arquero: ':'')+x[3]]):[];const seen=new Set(base.map(x=>x[0]));
+  D.fichas.filter(f=>esX(f)&&enVol(f,v)).forEach(f=>{const t=subvol(f.code);if(!seen.has(t)){seen.add(t);base.push([t,t])}});return base}
 const esX=f=>f&&f.origen==='agregado';
-const volPill=f=>esX(f)?`<span class="pill x">Agregado</span>`:`<span class="pill">${VOLS[f.code[0]].n}</span>`;
+const volPill=f=>f.pack?`<span class="pill x">Pack ${esc(packNombre(f.pack))}</span>`:esX(f)?`<span class="pill x">Agregado</span>`:`<span class="pill">${VOLS[f.code[0]].n}</span>`;
 const SUBVOL=[['T',1,8,'Conducción'],['T',9,18,'Pase y control'],['T',19,27,'Regate y 1 vs 1'],['T',28,34,'Tiro'],['T',35,40,'Juego aéreo y habilidades'],
  ['J',1,7,'Rondos'],['J',8,14,'Juegos de posesión'],['J',15,21,'Finalización'],['J',22,29,'Juegos reducidos y partidos con reglas'],['J',30,40,'Transiciones y defensa'],
  ['A',1,4,'Técnica básica'],['A',5,7,'Atajadas, salidas y centros'],['A',8,16,'Juego con el pie, comunicación y circuito'],
@@ -243,7 +248,21 @@ const EJ_GRUPOS=[
  {id:'g2',nombre:'Sub-9 Club',etapa:2,dias:[1,3,5],hora:'18:30',dur:75,lugar:'Cancha 1'},
  {id:'g3',nombre:'Sub-12 Liga',etapa:4,dias:[2,4],hora:'19:30',dur:90,lugar:'Polideportivo'}];
 
-let D=null, F={}, S={};
+let D=null, F={}, S={}, CAT={bloqueo:false,packs:[]}, PACKS_ON=[];
+/* ----- packs ----- */
+const bloqueado=p=>!!(CAT.bloqueo&&p.pago&&!store.get('unlock.'+p.id,false));
+const instalados=()=>store.get('packs',null)||CAT.packs.filter(p=>p.archivo).map(p=>p.id);
+async function cargar(){
+  const [j,x,c]=await Promise.all([fetch('data.json').then(r=>r.json()),fetch('extra.json').then(r=>r.json()).catch(()=>({fichas:[],sesiones:[]})),fetch('packs/index.json').then(r=>r.json()).catch(()=>({bloqueo:false,packs:[]}))]);
+  CAT=c;const inst=instalados();
+  PACKS_ON=CAT.packs.filter(p=>p.archivo&&inst.includes(p.id)&&!bloqueado(p));
+  const ps=(await Promise.all(PACKS_ON.map(p=>fetch(p.archivo).then(r=>r.json()).then(d=>({p,d})).catch(()=>null)))).filter(Boolean);
+  PACKS_ON=ps.map(x=>x.p);
+  j.fichas=j.fichas.concat(x.fichas);j.sesiones=j.sesiones.concat(x.sesiones);TEMAS=TEMAS0.slice();
+  ps.forEach(({p,d})=>{d.fichas.forEach(f=>f.pack=p.id);(d.sesiones||[]).forEach(s=>s.pack=p.id);j.fichas=j.fichas.concat(d.fichas);j.sesiones=j.sesiones.concat(d.sesiones||[]);
+    if(d.tema){TEMAS.push(d.tema.slice(0,3));RELA[d.tema[0]]=d.tema[3]}});
+  D=j;F={};S={};j.fichas.forEach(f=>F[f.code]=f);j.sesiones.forEach(s=>S[s.code]=s);
+}
 let etapa=+store.get('etapa',1)||1;
 let dia=new Date();dia.setHours(0,0,0,0);
 
@@ -258,7 +277,7 @@ const entrenos=d=>grupos().filter(g=>g.dias.includes(d.getDay())).sort((a,b)=>a.
 const keyOf=(d,g)=>ymd(d)+'-'+g.id;
 const parseKey=k=>{const [a,b]=k.split('-');return {d:fromYmd(a),g:grupo(b)}};
 function rowMes(d,e){return PLAN[e].find(r=>r[0]===MESES[d.getMonth()])||null}
-function sugerida(d,e){const r=rowMes(d,e)||PLAN[e][0];const wk=Math.floor((d.getDate()-1)/7);return S[r[2][wk%r[2].length]]}
+function sugerida(d,e){const r=rowMes(d,e)||PLAN[e][0];const wk=Math.floor((d.getDate()-1)/7);const s=S[r[2][wk%r[2].length]];if(s||e<5)return s;return sugerida(d,4)}
 function planDe(k){return store.get('plan',{})[k]}
 function setPlan(k,v){const p=store.get('plan',{});if(v==null)delete p[k];else p[k]=v;store.set('plan',p)}
 function propiaASesion(p,g){
@@ -385,7 +404,7 @@ function vSesiones(){
   const tabs=ETS.map(e=>`<button class="chip" aria-pressed="${e===etapa}" data-etapa="${e}">${ETAPAS[e].cat}</button>`).join('');
   return `<div class="stack"><h1>Sesiones modelo</h1><p class="muted">${ETAPAS[etapa].agregado?'Sesiones agregadas para adolescentes, armadas con ejercicios de FIFA Training Centre y estudios de juegos reducidos.':'24 sesiones base, 6 por etapa: entrada en calor, técnica, juego, partido y cierre.'}</p></div>
   <div class="chips" role="group" aria-label="Etapa">${tabs}</div>
-  <div class="list">${D.sesiones.filter(s=>s.etapa===etapa).map(s=>itemSesion(s)).join('')}</div>`;
+  ${(l=>l.length?`<div class="list">${l.map(s=>itemSesion(s)).join('')}</div>`:`<div class="card stack"><p class="muted" style="margin:0">Las sesiones de esta categoría vienen en el pack Adolescentes.</p><a class="btn sm" href="#packs" style="justify-self:start">Ver packs</a></div>`)(D.sesiones.filter(s=>s.etapa===etapa))}`;
 }
 function vSesion(code){
   const s=S[code]; if(!s) return vNo();
@@ -396,14 +415,14 @@ function vSesion(code){
 let fq=store.get('fq',''), fv=store.get('fv','all'), ft=store.get('ft','');
 function armandoCtx(){const k=store.get('armando',null);if(!k)return null;const {d,g}=parseKey(k);if(!g)return null;return {k,d,g}}
 function vEjercicios(){
-  const vols=[['all','Todos'],['T','Técnica'],['J','Juegos'],['A','Arqueros'],['F','Físico'],['X','Agregados']];
+  const vols=[['all','Todos'],['T','Técnica'],['J','Juegos'],['A','Arqueros'],['F','Físico']].concat(D.fichas.some(f=>esX(f)&&!f.pack)?[['X','Agregados']]:[]).concat(PACKS_ON.map(p=>['pk:'+p.id,p.nombre]));if(!vols.some(x=>x[0]===fv))fv='all';
   const a=armandoCtx();
   return `${a?`<div class="banner"><span style="flex:1;min-width:0">Agregando a <strong>${esc(a.g.nombre)}</strong> · ${esc(DOWL[a.d.getDay()])} ${a.g.hora}</span><a class="btn sm" href="#armar-${a.k}">Volver a mi sesión</a><button class="btn sm" data-salir-armar="1" style="background:transparent;color:inherit;border:1px solid currentColor">Salir</button></div>`:''}
   <div class="stack"><h1>Ejercicios</h1><p class="muted">${D.fichas.length} ejercicios con diagrama, la frase para explicarlo y qué corregir. Los marcados “Agregado” traen su fuente.</p></div>
   <input type="search" id="q" placeholder="Buscar: rondo, tiro, conos, 1 vs 1…" value="${esc(fq)}" aria-label="Buscar ejercicios">
   <div class="eyebrow">Qué querés trabajar</div>
   <div class="chips" role="group" aria-label="Volumen">${vols.map(([k,n])=>`<button class="chip" aria-pressed="${fv===k}" data-vol="${k}">${n}</button>`).join('')}</div>
-  <div class="chips" role="group" aria-label="Tipo de ejercicio" style="flex-wrap:wrap"><button class="chip" aria-pressed="${!ft}" data-ft="">Todos los tipos</button>${SUBVOL.filter(x=>tipoEnVol(x,fv)).map(x=>`<button class="chip" aria-pressed="${ft===x[3]}" data-ft="${esc(x[3])}">${esc((fv==='all'&&x[0]==='A'?'Arquero: ':'')+x[3])}</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Tipo de ejercicio" style="flex-wrap:wrap"><button class="chip" aria-pressed="${!ft}" data-ft="">Todos los tipos</button>${tiposDe(fv).map(([t,n])=>`<button class="chip" aria-pressed="${ft===t}" data-ft="${esc(t)}">${esc(n)}</button>`).join('')}</div>
   <div class="eyebrow">Para qué edad</div>
   <div class="chips" role="group" aria-label="Edad" style="flex-wrap:wrap">${[0,...ETS].map(e=>`<button class="chip" aria-pressed="${(store.get('fe2',a?a.g.etapa:0))===e}" data-fe="${e}">${e?ETAPAS[e].cat:'Todas las edades'}</button>`).join('')}</div>
   <div id="res" class="list"></div>`;
@@ -412,10 +431,10 @@ function filtrarEj(){
   const q=fq.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const a=armandoCtx(); const fe=store.get('fe2',a?a.g.etapa:0);
   const rg=fe?ETAPAS[fe].rango:null;
-  const r=D.fichas.filter(f=>(fv==='all'||f.code[0]===fv)&&(!ft||subvol(f.code)===ft)&&(!rg||(f.rango[0]<=rg[1]&&f.rango[1]>=rg[0]))&&
+  const r=D.fichas.filter(f=>enVol(f,fv)&&(!ft||subvol(f.code)===ft)&&(!rg||(f.rango[0]<=rg[1]&&f.rango[1]>=rg[0]))&&
     (!q||(f.code+' '+f.nombre+' '+f.objetivo+' '+f.material+' '+subvol(f.code)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
   let out=`<p class="note">${r.length} ejercicio${r.length===1?'':'s'}${ft?' de '+esc(ft.toLowerCase()):''}${fe?' para '+ETAPAS[fe].cat:''}</p>`,last='';
-  r.forEach(f=>{const g=VOLS[f.code[0]].n+' · '+subvol(f.code);if(g!==last){out+=`<div class="eyebrow" style="margin-top:8px">${esc(g)}</div>`;last=g}out+=itemFicha(f,a&&a.k)});
+  r.forEach(f=>{const g=volDe(f)+' · '+subvol(f.code);if(g!==last){out+=`<div class="eyebrow" style="margin-top:8px">${esc(g)}</div>`;last=g}out+=itemFicha(f,a&&a.k)});
   $('#res').innerHTML=r.length?out:`<div class="card muted">No hay ejercicios de ese tipo para esa edad. Probá con otra edad u otro tipo.</div>`;
 }
 function vEjercicio(code){
@@ -435,13 +454,14 @@ function vEjercicio(code){
 }
 
 /* ----- planificar (wizard) ----- */
-const TEMAS=[['Conducción','T','Llevar la pelota pegada, cabeza arriba, cambios de ritmo'],['Pase y control','T','Pase con borde interno, recibir y orientar'],['Regate y 1 vs 1','T','Encarar sin miedo, fintas, duelos'],['Tiro','T','Remate, definición y penales'],['Juego aéreo y habilidades','T','Malabares, cabeceo adaptado, desafíos'],
+const TEMAS0=[['Conducción','T','Llevar la pelota pegada, cabeza arriba, cambios de ritmo'],['Pase y control','T','Pase con borde interno, recibir y orientar'],['Regate y 1 vs 1','T','Encarar sin miedo, fintas, duelos'],['Tiro','T','Remate, definición y penales'],['Juego aéreo y habilidades','T','Malabares, cabeceo adaptado, desafíos'],
  ['Rondos','J','Pasar, mostrarse y presionar en espacio chico'],['Juegos de posesión','J','Tener la pelota en equipo y cambiar de juego'],['Finalización','J','Superioridades 2 vs 1, 3 vs 2 y llegada al arco'],['Juegos reducidos y partidos con reglas','J','Partidos con condiciones que enseñan'],['Transiciones y defensa','J','Defender, recuperar y salir rápido']];
+let TEMAS=[];
 const RELA={'Conducción':'Juegos reducidos y partidos con reglas','Pase y control':'Rondos','Regate y 1 vs 1':'Transiciones y defensa','Tiro':'Finalización','Juego aéreo y habilidades':'Juegos reducidos y partidos con reglas',
  'Rondos':'Pase y control','Juegos de posesión':'Pase y control','Finalización':'Tiro','Juegos reducidos y partidos con reglas':'Conducción','Transiciones y defensa':'Regate y 1 vs 1'};
 let wz={paso:1,g:null,d:null,tema:null,seed:1,prop:null};
 function rnd(seed){let x=seed%2147483647||1;return()=>(x=x*16807%2147483647)/2147483647}
-function aptas(tipo,e,extra){let [a,b]=ETAPAS[e].rango;if(e>=5)a=12;return D.fichas.filter(f=>(tipo?subvol(f.code)===tipo:true)&&f.rango[0]<=b&&f.rango[1]>=a&&(!extra||extra(f)))}
+function aptas(tipo,e,extra){let [a,b]=ETAPAS[e].rango;if(e>=5)a=12;return D.fichas.filter(f=>(tipo?(subvol(f.code)===tipo||f.tema===tipo):true)&&f.rango[0]<=b&&f.rango[1]>=a&&(!extra||extra(f)))}
 const preferX=(arr,n)=>{const x=arr.filter(esX);return x.length>=n?x:arr};
 function pickN(arr,n,r,usadas){const pool=arr.filter(f=>!usadas.has(f.code));const out=[];const c=pool.slice();while(out.length<n&&c.length){out.push(c.splice(Math.floor(r()*c.length),1)[0])}out.forEach(f=>usadas.add(f.code));return out}
 function generar(g,d,tema,seed){
@@ -532,6 +552,16 @@ function vSetup(){
     ${!esEjemplo()?'<p class="note">Se reemplazan los grupos que tenés cargados. Las sesiones ya planificadas de esos grupos se pierden.</p>':''}
     <div class="row"><button class="btn" type="submit">Listo, armar mi semana</button><button class="btn ghost" type="button" data-sw-back="1">‹ Volver</button></div></form>`;
 }
+/* ----- packs: vista ----- */
+function vPacks(){
+  const inst=instalados();
+  const card=p=>{const on=inst.includes(p.id),lock=bloqueado(p),n=PACKS_ON.includes(p)?D.fichas.filter(f=>f.pack===p.id).length:0;
+    let acc;if(p.proximamente)acc='<span class="pill">Próximamente</span>';
+    else if(lock)acc=`<div class="row" style="width:100%"><input type="text" id="code-${p.id}" placeholder="Código de desbloqueo" aria-label="Código de desbloqueo de ${esc(p.nombre)}" style="flex:1;min-width:0"><button class="btn sm" data-pk-unlock="${p.id}">Desbloquear</button></div><p class="note" id="err-${p.id}" hidden style="color:var(--warn)">Código incorrecto.</p>`;
+    else acc=on?`<span class="pill x">Instalado${n?' · '+n+' ejercicios':''}</span><button class="btn ghost sm" data-pk-del="${p.id}">Quitar</button>`:`<button class="btn sm" data-pk-add="${p.id}">Instalar</button>`;
+    return `<section class="card stack" style="${p.proximamente?'opacity:.7':''}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(p.nombre)}</h2>${lock?'<span class="pill">🔒 Bloqueado</span>':''}</div><p class="muted" style="margin:0">${esc(p.desc)}</p><div class="row">${acc}</div></section>`};
+  return `<div class="stack"><h1>Packs</h1><p class="muted">La app trae una base para arrancar. Sumá packs por temática: sus ejercicios aparecen en Ejercicios y en el planificador.</p></div>${CAT.packs.map(card).join('')}`;
+}
 /* ----- otras ----- */
 function vPlan(){
   const row=rowMes(new Date(),etapa);
@@ -558,6 +588,7 @@ function vCharlas(){
 function vMas(){
   const t=(h,n,d)=>`<a class="tile" href="${h}"><span class="t">${n}</span><span class="muted">${d}</span></a>`;
   return `<h1>Más</h1><div class="grid2">
+   ${t('#packs','Packs','Pelota parada, adolescentes y más: sumá ejercicios por temática.')}
    ${t('#setup','Configurar mis grupos','Asistente: qué grupos tenés (Sub-6 a Sub-17) y cuándo entrenan.')}
    ${t('#grupos','Mis grupos y horarios','Categorías, días, horas y lugar de cada entrenamiento.')}
    ${t('#plan','Temporada','Tema de cada mes y qué necesita cada edad.')}
@@ -642,12 +673,12 @@ function render(){
   const h=(location.hash||'#hoy').slice(1);let html,tab;
   const R=[['hoy',vHoy,'hoy'],['planificar',()=>{if(!wz.g)wz.paso=1;return vPlanificar()},'hoy'],['planificar-',vPlanificar,'hoy'],['t-',vEntreno,'hoy'],['elegir-',vElegir,'hoy'],['armar-',vArmar,'hoy'],['sesiones',vSesiones,'sesiones'],['s-',vSesion,'sesiones'],
    ['ejercicios',vEjercicios,'ejercicios'],['e-',vEjercicio,'ejercicios'],['equipo-',vEquipo,'equipo'],['equipo',()=>vEquipo(),'equipo'],['grupos',vGrupos,'mas'],['grupo-',vGrupo,'mas'],
-   ['plan',vPlan,'mas'],['charlas',vCharlas,'mas'],['guias',vGuias,'mas'],['g-',vGuia,'mas'],['ajustes',vAjustes,'mas'],['mas',vMas,'mas'],['setup',vSetup,'mas']];
+   ['plan',vPlan,'mas'],['charlas',vCharlas,'mas'],['guias',vGuias,'mas'],['g-',vGuia,'mas'],['ajustes',vAjustes,'mas'],['mas',vMas,'mas'],['setup',vSetup,'mas'],['packs',vPacks,'mas']];
   const r=h?R.find(([p])=>p.endsWith('-')?h.startsWith(p):h===p):R[0];
   if(r){html=r[0].endsWith('-')?r[1](h.slice(r[0].length)):r[1]();tab=r[2]}else{html=vNo();tab=''}
   $('#view').innerHTML=html;
   document.querySelectorAll('.nav a').forEach(a=>{a.removeAttribute('aria-current');if(a.dataset.k===tab)a.setAttribute('aria-current','page')});
-  $('#back').hidden=!/^(s-|e-|g-|t-|elegir-|armar-|grupo|plan|charlas|guias|ajustes|setup)/.test(h);
+  $('#back').hidden=!/^(s-|e-|g-|t-|elegir-|armar-|grupo|plan|charlas|guias|ajustes|setup|packs)/.test(h);
   if(h.startsWith('planificar-'))history.replaceState(null,'','#planificar');
   if(h==='ejercicios'){filtrarEj();const q=$('#q');q.addEventListener('input',()=>{fq=q.value;store.set('fq',fq);filtrarEj()})}
   const add=$('#add');if(add)add.addEventListener('submit',e=>{e.preventDefault();const v=$('#nuevo').value.trim();if(!v)return;saveTeam($('[data-team]').dataset.team,T=>T.jug.push(v))});
@@ -666,7 +697,7 @@ let lastHash='';
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);lastHash=location.hash.slice(1)});
 $('#back').addEventListener('click',()=>{if(history.length>1)history.back();else location.hash='#hoy'});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-cancha],[data-etapa],[data-vol],[data-fe],[data-cf],[data-att],[data-del],[data-theme-set],[data-wipe],[data-dia],[data-semana],[data-pick],[data-add],[data-mv],[data-rm],[data-descartar],[data-salir-armar],[data-gdel],[data-ft],[data-wz-g],[data-wz-d],[data-wz-t],[data-wz-back],[data-wz-otra],[data-wz-save],[data-sw-t],[data-sw-next],[data-sw-back],[data-sw-skip]');if(!t)return;
+  const t=e.target.closest('[data-cancha],[data-etapa],[data-vol],[data-fe],[data-cf],[data-att],[data-del],[data-theme-set],[data-wipe],[data-dia],[data-semana],[data-pick],[data-add],[data-mv],[data-rm],[data-descartar],[data-salir-armar],[data-gdel],[data-ft],[data-wz-g],[data-wz-d],[data-wz-t],[data-wz-back],[data-wz-otra],[data-wz-save],[data-sw-t],[data-sw-next],[data-sw-back],[data-sw-skip],[data-pk-add],[data-pk-del],[data-pk-unlock]');if(!t)return;
   const ds=t.dataset;
   if(ds.wzG){wz={paso:2,g:ds.wzG,d:null,tema:null,seed:1,prop:null};render();scrollTo(0,0);return}
   if(ds.wzD){wz.d=ds.wzD;wz.paso=3;render();scrollTo(0,0);return}
@@ -688,7 +719,7 @@ document.addEventListener('click',e=>{
   else if(ds.descartar){setPlan(ds.descartar,null);store.del('armando');location.hash='#t-'+ds.descartar}
   else if(ds.salirArmar){store.del('armando');render()}
   else if(ds.etapa){etapa=+ds.etapa;store.set('etapa',etapa);render()}
-  else if(ds.vol){fv=ds.vol;store.set('fv',fv);if(ft&&!SUBVOL.some(x=>x[3]===ft&&tipoEnVol(x,fv))){ft='';store.set('ft','')}render()}
+  else if(ds.vol){fv=ds.vol;store.set('fv',fv);if(ft&&!tiposDe(fv).some(x=>x[0]===ft)){ft='';store.set('ft','')}render()}
   else if(ds.ft!==undefined){ft=ds.ft;store.set('ft',ft);const v=SUBVOL.find(x=>x[3]===ft);if(v&&fv!=='all'&&fv!==v[0]){fv=v[0];store.set('fv',fv)}render()}
   else if(ds.fe!==undefined){store.set('fe2',+ds.fe);render()}
   else if(ds.cf){cf=ds.cf;store.set('cf',cf);render()}
@@ -699,6 +730,10 @@ document.addEventListener('click',e=>{
   else if(ds.gdel==='2'){const id=location.hash.slice(7);saveGrupos(grupos().filter(g=>g.id!==id));location.hash='#grupos'}
   else if(ds.gdel==='0'){render()}
   else if(ds.themeSet){store.set('theme',ds.themeSet);applyTheme();render()}
+  else if(ds.pkAdd||ds.pkDel){const v=instalados().filter(x=>x!==(ds.pkAdd||ds.pkDel));if(ds.pkAdd)v.push(ds.pkAdd);store.set('packs',v);cargar().then(render)}
+  else if(ds.pkUnlock){const id=ds.pkUnlock,p=CAT.packs.find(x=>x.id===id),c=($('#code-'+id).value||'').trim().toUpperCase();
+    crypto.subtle.digest('SHA-256',new TextEncoder().encode(c)).then(b=>{const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+      if(h===p.codigo){store.set('unlock.'+id,true);const v=instalados();if(!v.includes(id))v.push(id);store.set('packs',v);cargar().then(render)}else $('#err-'+id).hidden=false})}
   else if(ds.swT){const e=+ds.swT;sw.tipos=sw.tipos.includes(e)?sw.tipos.filter(x=>x!==e):sw.tipos.concat(e);render()}
   else if(ds.swNext){if(sw.tipos.length){sw.paso=2;render();window.scrollTo(0,0)}}
   else if(ds.swBack){sw.paso=1;render()}
@@ -714,7 +749,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fm)cerrarCancha()});
 applyTheme();
-Promise.all([fetch('data.json').then(r=>r.json()),fetch('extra.json').then(r=>r.json()).catch(()=>({fichas:[],sesiones:[]}))]).then(([j,x])=>{j.fichas=j.fichas.concat(x.fichas);j.sesiones=j.sesiones.concat(x.sesiones);D=j;j.fichas.forEach(f=>F[f.code]=f);j.sesiones.forEach(s=>S[s.code]=s);lastHash=location.hash.slice(1);if(!store.get('setup',null)&&!store.get('grupos',null)&&!/^#?(setup|e-|s-|g-)/.test(location.hash)){location.hash='#setup'}render()})
+cargar().then(()=>{lastHash=location.hash.slice(1);if(!store.get('setup',null)&&!store.get('grupos',null)&&!/^#?(setup|e-|s-|g-)/.test(location.hash)){location.hash='#setup'}render()})
  .catch(()=>{$('#view').innerHTML='<div class="card">No se pudo cargar el contenido. Recargá la página.</div>'});
 })();
 </script>

@@ -1,0 +1,39 @@
+{
+ "bloqueo": false,
+ "packs": [
+  {
+   "id": "adolescentes",
+   "nombre": "Adolescentes: alta exigencia",
+   "desc": "22 ejercicios y 8 sesiones para Sub-14 a Sub-17: presión, transiciones, posesión y prevención.",
+   "archivo": "packs/adolescentes.json",
+   "pago": true,
+   "codigo": "d9d7b783f94beeee757a47a9754f8d7d4568bf47426ad110b63f00af30a8bc82"
+  },
+  {
+   "id": "pelota-parada",
+   "nombre": "Pelota parada",
+   "desc": "Tiros libres, córners (ataque y defensa), penales y saques de banda. Suma la temática al planificador.",
+   "archivo": "packs/pelota-parada.json",
+   "pago": true,
+   "codigo": "bc976943828002bb798ed15ac73e1b39bbbef38b6b608d5cfd451b7ca9821ccd"
+  },
+  {
+   "id": "jugadas",
+   "nombre": "Jugadas preparadas",
+   "desc": "Salidas, ataques combinados y movimientos ensayados por sistema de juego.",
+   "proximamente": true
+  },
+  {
+   "id": "arqueros-pro",
+   "nombre": "Arqueros avanzado",
+   "desc": "Trabajo específico de arqueros para Sub-14 en adelante.",
+   "proximamente": true
+  },
+  {
+   "id": "futsal",
+   "nombre": "Futsal",
+   "desc": "Ejercicios y sesiones para fútbol de salón.",
+   "proximamente": true
+  }
+ ]
+}
