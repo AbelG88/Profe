@@ -382,7 +382,7 @@ function vSesion(code){
     <h1>${esc(s.titulo)}</h1><p><strong>Objetivo del día:</strong> ${esc(s.objetivo)}</p>${barra(s)}
     <div class="row"><button class="btn" data-cancha="${s.code}">▶ Modo cancha</button></div></section>${sesionBody(s)}`;
 }
-let fq=store.get('fq',''), fv=store.get('fv','all');
+let fq=store.get('fq',''), fv=store.get('fv','all'), ft=store.get('ft','');
 function armandoCtx(){const k=store.get('armando',null);if(!k)return null;const {d,g}=parseKey(k);if(!g)return null;return {k,d,g}}
 function vEjercicios(){
   const vols=[['all','Todos'],['T','Técnica'],['J','Juegos'],['A','Arqueros'],['F','Físico']];
@@ -390,19 +390,22 @@ function vEjercicios(){
   return `${a?`<div class="banner"><span style="flex:1;min-width:0">Agregando a <strong>${esc(a.g.nombre)}</strong> · ${esc(DOWL[a.d.getDay()])} ${a.g.hora}</span><a class="btn sm" href="#armar-${a.k}">Volver a mi sesión</a><button class="btn sm" data-salir-armar="1" style="background:transparent;color:inherit;border:1px solid currentColor">Salir</button></div>`:''}
   <div class="stack"><h1>Ejercicios</h1><p class="muted">120 fichas con diagrama, la frase para explicarlo y qué corregir.</p></div>
   <input type="search" id="q" placeholder="Buscar: rondo, tiro, conos, 1 vs 1…" value="${esc(fq)}" aria-label="Buscar ejercicios">
+  <div class="eyebrow">Qué querés trabajar</div>
   <div class="chips" role="group" aria-label="Volumen">${vols.map(([k,n])=>`<button class="chip" aria-pressed="${fv===k}" data-vol="${k}">${n}</button>`).join('')}</div>
-  <div class="chips" role="group" aria-label="Edad">${[0,1,2,3,4].map(e=>`<button class="chip" aria-pressed="${(store.get('fe2',a?a.g.etapa:0))===e}" data-fe="${e}">${e?ETAPAS[e].cat:'Todas las edades'}</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Tipo de ejercicio" style="flex-wrap:wrap"><button class="chip" aria-pressed="${!ft}" data-ft="">Todos los tipos</button>${SUBVOL.filter(x=>fv==='all'||x[0]===fv).map(x=>`<button class="chip" aria-pressed="${ft===x[3]}" data-ft="${esc(x[3])}">${esc((fv==='all'&&x[0]==='A'?'Arquero: ':'')+x[3])}</button>`).join('')}</div>
+  <div class="eyebrow">Para qué edad</div>
+  <div class="chips" role="group" aria-label="Edad" style="flex-wrap:wrap">${[0,1,2,3,4].map(e=>`<button class="chip" aria-pressed="${(store.get('fe2',a?a.g.etapa:0))===e}" data-fe="${e}">${e?ETAPAS[e].cat:'Todas las edades'}</button>`).join('')}</div>
   <div id="res" class="list"></div>`;
 }
 function filtrarEj(){
   const q=fq.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const a=armandoCtx(); const fe=store.get('fe2',a?a.g.etapa:0);
   const rg=fe?ETAPAS[fe].rango:null;
-  const r=D.fichas.filter(f=>(fv==='all'||f.code[0]===fv)&&(!rg||(f.rango[0]<=rg[1]&&f.rango[1]>=rg[0]))&&
+  const r=D.fichas.filter(f=>(fv==='all'||f.code[0]===fv)&&(!ft||subvol(f.code)===ft)&&(!rg||(f.rango[0]<=rg[1]&&f.rango[1]>=rg[0]))&&
     (!q||(f.code+' '+f.nombre+' '+f.objetivo+' '+f.material+' '+subvol(f.code)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
-  let out='',last='';
+  let out=`<p class="note">${r.length} ejercicio${r.length===1?'':'s'}${ft?' de '+esc(ft.toLowerCase()):''}${fe?' para '+ETAPAS[fe].cat:''}</p>`,last='';
   r.forEach(f=>{const g=VOLS[f.code[0]].n+' · '+subvol(f.code);if(g!==last){out+=`<div class="eyebrow" style="margin-top:8px">${esc(g)}</div>`;last=g}out+=itemFicha(f,a&&a.k)});
-  $('#res').innerHTML=out||`<div class="card muted">No hay ejercicios con ese filtro. Probá con otra edad o buscá otra palabra.</div>`;
+  $('#res').innerHTML=r.length?out:`<div class="card muted">No hay ejercicios de ese tipo para esa edad. Probá con otra edad u otro tipo.</div>`;
 }
 function vEjercicio(code){
   const f=F[code]; if(!f) return vNo();
@@ -571,7 +574,7 @@ let lastHash='';
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);lastHash=location.hash.slice(1)});
 $('#back').addEventListener('click',()=>{if(history.length>1)history.back();else location.hash='#hoy'});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-cancha],[data-etapa],[data-vol],[data-fe],[data-cf],[data-att],[data-del],[data-theme-set],[data-wipe],[data-dia],[data-semana],[data-pick],[data-add],[data-mv],[data-rm],[data-descartar],[data-salir-armar],[data-gdel]');if(!t)return;
+  const t=e.target.closest('[data-cancha],[data-etapa],[data-vol],[data-fe],[data-cf],[data-att],[data-del],[data-theme-set],[data-wipe],[data-dia],[data-semana],[data-pick],[data-add],[data-mv],[data-rm],[data-descartar],[data-salir-armar],[data-gdel],[data-ft]');if(!t)return;
   const ds=t.dataset;
   if(ds.cancha)abrirCancha(ds.cancha);
   else if(ds.dia){dia=fromYmd(ds.dia);render()}
@@ -587,7 +590,8 @@ document.addEventListener('click',e=>{
   else if(ds.descartar){setPlan(ds.descartar,null);store.del('armando');location.hash='#t-'+ds.descartar}
   else if(ds.salirArmar){store.del('armando');render()}
   else if(ds.etapa){etapa=+ds.etapa;store.set('etapa',etapa);render()}
-  else if(ds.vol){fv=ds.vol;store.set('fv',fv);render()}
+  else if(ds.vol){fv=ds.vol;store.set('fv',fv);if(ft&&!SUBVOL.some(x=>x[3]===ft&&(fv==='all'||x[0]===fv))){ft='';store.set('ft','')}render()}
+  else if(ds.ft!==undefined){ft=ds.ft;store.set('ft',ft);const v=SUBVOL.find(x=>x[3]===ft);if(v&&fv!=='all'&&fv!==v[0]){fv=v[0];store.set('fv',fv)}render()}
   else if(ds.fe!==undefined){store.set('fe2',+ds.fe);render()}
   else if(ds.cf){cf=ds.cf;store.set('cf',cf);render()}
   else if(ds.att){const hoy=ymd(new Date());const ord={'':'P',P:'A',A:'J',J:''};const gid=t.closest('[data-team]').dataset.team;
