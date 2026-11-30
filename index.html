@@ -136,24 +136,50 @@ tr.now td{background:var(--soft);font-weight:600}
 </style>
 </head><body>
 
+<style>
+.week{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr)) auto;gap:4px;align-items:stretch}
+.week .arrow{background:none;border:0;font-size:20px;color:var(--muted);padding:0 4px}
+.day{display:grid;justify-items:center;gap:2px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 0;min-width:0}
+.day b{font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.day span{font:800 20px var(--display);font-variant-numeric:tabular-nums;line-height:1}
+.day i{height:6px;display:flex;gap:2px}
+.day i u{width:6px;height:6px;border-radius:50%;background:var(--pitch);display:block}
+.day[aria-pressed="true"]{background:var(--pitch);border-color:var(--pitch);color:var(--chalk)}
+.day[aria-pressed="true"] b{color:rgba(255,255,255,.8)}
+.day[aria-pressed="true"] i u{background:var(--badge)}
+.day.today span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.slot{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}
+.slot .hora{font:800 22px var(--display);font-variant-numeric:tabular-nums;color:var(--pitch);line-height:1.1}
+.slot .hora small{display:block;font:500 12px var(--body);color:var(--muted)}
+.field{display:grid;gap:4px}
+.field > span{font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+select,input[type=time],input[type=number]{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:10px 12px;font:inherit}
+.blk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.blk:last-child{border-bottom:0}
+.blk .ctl{display:flex;gap:4px;align-items:center}
+.blk input[type=number]{width:64px;padding:6px 8px}
+.blk select{padding:6px 8px;font-size:13px}
+.iconb{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:34px;height:34px;display:inline-grid;place-items:center;font-weight:700}
+.banner{position:sticky;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:4;background:var(--badge);color:var(--badge-fg);border-radius:var(--r);padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner .btn{background:var(--pitch-deep);color:#fff}
+.total{font-variant-numeric:tabular-nums;font-weight:700}
+.total.over{color:var(--warn)}
+.add{flex:none}
+.added{background:var(--soft)!important;color:var(--pitch)!important;border:1px solid var(--pitch)!important}
+</style>
 
 <header class="top"><div class="top-in">
   <button class="back" id="back" aria-label="Volver" hidden>‹</button>
   <div class="brand">Kit Profe<small>Formativo</small></div>
-  <label class="etapa-pick"><span class="eyebrow" style="position:absolute;left:-9999px">Categoría</span>
-    <select id="etapa" aria-label="Tu categoría">
-      <option value="1">Sub-6 / Sub-7</option><option value="2">Sub-8 / Sub-9</option>
-      <option value="3">Sub-10 / Sub-11</option><option value="4">Sub-12 / Sub-13</option>
-    </select></label>
 </div></header>
 
 <main id="view"><div class="card">Cargando el kit…</div></main>
 
 <nav class="nav" aria-label="Secciones"><div class="nav-in">
-  <a href="#hoy" data-k="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hoy</a>
+  <a href="#hoy" data-k="hoy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Jornada</a>
   <a href="#sesiones" data-k="sesiones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Sesiones</a>
   <a href="#ejercicios" data-k="ejercicios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/></svg>Ejercicios</a>
-  <a href="#equipo" data-k="equipo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Equipo</a>
+  <a href="#equipo" data-k="equipo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Asistencia</a>
   <a href="#mas" data-k="mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Más</a>
 </div></nav>
 
@@ -165,15 +191,19 @@ tr.now td{background:var(--soft);font-weight:600}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('kpf.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-  set(k,v){try{localStorage.setItem('kpf.'+k,JSON.stringify(v))}catch(e){}}};
+  set(k,v){try{localStorage.setItem('kpf.'+k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem('kpf.'+k)}catch(e){}}};
+const IMG=p=>p.replace('.png','.webp');
 
 const ETAPAS={
- 1:{nombre:'Etapa 1',cat:'Sub-6 / Sub-7',edad:'5 a 7 años',rango:[6,7],como:'Egocéntricos, atención corta, aprenden jugando e imitando.',prioridad:'Divertirse, mucha pelota, coordinación.',formato:'3 vs 3 / 4 vs 4 sin arquero o mini arcos',dur:'50–60\'',expl:'20 segundos',evitar:'Filas, vueltas, posiciones fijas',porEj:'5–8 minutos (se aburren rápido)',cuantos:'3–4 juegos cortos'},
- 2:{nombre:'Etapa 2',cat:'Sub-8 / Sub-9',edad:'8 y 9 años',rango:[8,9],como:'Quieren aprender, les gusta competir, mejoran la coordinación.',prioridad:'Técnica con los dos pies, 1 vs 1, primeros pases.',formato:'5 vs 5 (F5)',dur:'60–75\'',expl:'30 segundos',evitar:'Gritar instrucciones todo el partido',porEj:'8–10 minutos',cuantos:'2–3'},
- 3:{nombre:'Etapa 3',cat:'Sub-10 / Sub-11',edad:'10 y 11 años',rango:[10,11],como:'La “edad de oro” para la técnica. Entienden reglas y roles.',prioridad:'Técnica en velocidad, pase y control, juego en equipo.',formato:'7 vs 7 (F7)',dur:'75–90\'',expl:'45 segundos',evitar:'Especializar en un solo puesto',porEj:'10–12 minutos',cuantos:'2'},
- 4:{nombre:'Etapa 4',cat:'Sub-12 / Sub-13',edad:'12 y 13 años',rango:[12,13],como:'Cambios físicos (estirón), más autocrítica, piensan en equipo.',prioridad:'Táctica básica, posiciones, presión, salida, prevención.',formato:'7 vs 7 / 9 vs 9 (F9)',dur:'90\'',expl:'1 minuto',evitar:'Comparar físicos, cargas de adulto',porEj:'10–15 minutos',cuantos:'2'}
+ 1:{cat:'Sub-6 / Sub-7',edad:'5 a 7 años',rango:[6,7],como:'Egocéntricos, atención corta, aprenden jugando e imitando.',prioridad:'Divertirse, mucha pelota, coordinación.',formato:'3 vs 3 / 4 vs 4 sin arquero o mini arcos',dur:60,expl:'20 segundos',evitar:'Filas, vueltas, posiciones fijas'},
+ 2:{cat:'Sub-8 / Sub-9',edad:'8 y 9 años',rango:[8,9],como:'Quieren aprender, les gusta competir, mejoran la coordinación.',prioridad:'Técnica con los dos pies, 1 vs 1, primeros pases.',formato:'5 vs 5 (F5)',dur:75,expl:'30 segundos',evitar:'Gritar instrucciones todo el partido'},
+ 3:{cat:'Sub-10 / Sub-11',edad:'10 y 11 años',rango:[10,11],como:'La “edad de oro” para la técnica. Entienden reglas y roles.',prioridad:'Técnica en velocidad, pase y control, juego en equipo.',formato:'7 vs 7 (F7)',dur:80,expl:'45 segundos',evitar:'Especializar en un solo puesto'},
+ 4:{cat:'Sub-12 / Sub-13',edad:'12 y 13 años',rango:[12,13],como:'Cambios físicos (estirón), más autocrítica, piensan en equipo.',prioridad:'Táctica básica, posiciones, presión, salida, prevención.',formato:'7 vs 7 / 9 vs 9 (F9)',dur:90,expl:'1 minuto',evitar:'Comparar físicos, cargas de adulto'}
 };
 const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DOW=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DOWL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const PLAN={
  1:[['Marzo','Adaptación: conocerse, normas, pelota libre',['S01','S05']],['Abril','Conducción',['S01']],['Mayo','Regate y 1 vs 1',['S02','S06']],['Junio','Tiro',['S03']],['Julio','Coordinación y juegos (vacaciones de invierno)',['S05']],['Agosto','Primeros pases',['S04']],['Septiembre','Repaso conducción + regate',['S01','S02']],['Octubre','1 vs 1 y tiro',['S06','S03']],['Noviembre','Festival y partidos',['S05']]],
  2:[['Marzo','Adaptación + conducción',['S07']],['Abril','Pase y control',['S08']],['Mayo','Regate y fintas',['S09']],['Junio','Tiro',['S10']],['Julio','Jugar en equipo (posesión)',['S11']],['Agosto','Aprender a defender',['S12']],['Septiembre','Pase + posesión',['S08','S11']],['Octubre','1 vs 1 ataque y defensa',['S09','S12']],['Noviembre','Repaso y torneo interno',['S07','S08','S09','S10','S11','S12']]],
@@ -186,6 +216,8 @@ const SUBVOL=[['T',1,8,'Conducción'],['T',9,18,'Pase y control'],['T',19,27,'Re
  ['A',1,4,'Técnica básica'],['A',5,7,'Atajadas, salidas y centros'],['A',8,16,'Juego con el pie, comunicación y circuito'],
  ['F',1,8,'Entradas en calor jugadas'],['F',9,16,'Coordinación, agilidad y velocidad'],['F',17,24,'Fuerza, prevención y resistencia']];
 const subvol=c=>{const n=+c.slice(1);const r=SUBVOL.find(x=>x[0]===c[0]&&n>=x[1]&&n<=x[2]);return r?r[3]:''};
+const FASES=['Entrada en calor','Técnica','Juego','Partido','Arqueros','Vuelta a la calma'];
+const faseDe=c=>({F:'Entrada en calor',T:'Técnica',J:'Juego',A:'Arqueros'}[c[0]]);
 const GUIAS=[
  ['Volumen 1 · Planificación',[['a4','Cómo usar el kit en 5 minutos'],['a5','Las 4 etapas'],['a6','La sesión ideal en 5 partes'],['a7','Planificación de la temporada (1)'],['a8','Planificación de la temporada (2)'],['a9','Tu semana: 1, 2 o 3 entrenamientos'],['a38','Cómo crear tus propias sesiones']]],
  ['Volúmenes 2 a 5 · Cómo enseñar',[['a42','Cómo enseñar técnica a chicos'],['a68','Por qué jugar en espacios reducidos'],['b3','El arquero en el fútbol formativo'],['b15','Qué entrenar físicamente en cada edad'],['b24','Fuerza, prevención y resistencia'],['b28','Hidratación, calor y descanso']]],
@@ -196,141 +228,255 @@ const GUIAS=[
  ['Bono 5 · Primeros auxilios',[['b77','Antes de la temporada'],['b78','Lesiones y situaciones comunes'],['b79','Protocolo ante golpes en la cabeza'],['b80','Ficha médica y plan de emergencia']]]
 ];
 const PHASECOL=['#f2c230','#2f8a50','#4b9fd6','#1f6b3a','#9db0a2','#b4471f'];
+const EJ_GRUPOS=[
+ {id:'g1',nombre:'Escuelita Sub-7',etapa:1,dias:[2,4],hora:'17:30',dur:60,lugar:'Cancha 2'},
+ {id:'g2',nombre:'Sub-9 Club',etapa:2,dias:[1,3,5],hora:'18:30',dur:75,lugar:'Cancha 1'},
+ {id:'g3',nombre:'Sub-12 Liga',etapa:4,dias:[2,4],hora:'19:30',dur:90,lugar:'Polideportivo'}];
 
 let D=null, F={}, S={};
 let etapa=+store.get('etapa',1)||1;
-const selE=$('#etapa'); selE.value=etapa;
-selE.addEventListener('change',()=>{etapa=+selE.value;store.set('etapa',etapa);render()});
+let dia=new Date();dia.setHours(0,0,0,0);
 
+/* ---------- jornada: datos ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+const fromYmd=s=>new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8));
+const grupos=()=>store.get('grupos',null)||EJ_GRUPOS;
+const esEjemplo=()=>!store.get('grupos',null);
+const grupo=id=>grupos().find(g=>g.id===id);
+const entrenos=d=>grupos().filter(g=>g.dias.includes(d.getDay())).sort((a,b)=>a.hora.localeCompare(b.hora));
+const keyOf=(d,g)=>ymd(d)+'-'+g.id;
+const parseKey=k=>{const [a,b]=k.split('-');return {d:fromYmd(a),g:grupo(b)}};
+function rowMes(d,e){return PLAN[e].find(r=>r[0]===MESES[d.getMonth()])||null}
+function sugerida(d,e){const r=rowMes(d,e)||PLAN[e][0];const wk=Math.floor((d.getDate()-1)/7);return S[r[2][wk%r[2].length]]}
+function planDe(k){return store.get('plan',{})[k]}
+function setPlan(k,v){const p=store.get('plan',{});if(v==null)delete p[k];else p[k]=v;store.set('plan',p)}
+function propiaASesion(p,g){
+  const bl=(p.bloques||[]).filter(b=>F[b.code]).map(b=>({...b,nombre:F[b.code].nombre,desc:F[b.code].objetivo,material:F[b.code].material}));
+  return {code:'Propia',propia:true,titulo:p.titulo||'Mi sesión',etapa:g.etapa,dur:bl.reduce((a,b)=>a+b.min,0),tema:'Armada por vos',objetivo:p.objetivo||'',bloques:bl,cierre:p.cierre||''};
+}
+function sesionDe(d,g){const p=planDe(keyOf(d,g));
+  if(p&&p.tipo==='modelo'&&S[p.code])return S[p.code];
+  if(p&&p.tipo==='propia')return propiaASesion(p,g);
+  return sugerida(d,g.etapa)}
 function fichaUsos(code){return D.sesiones.filter(s=>s.bloques.some(b=>b.code===code))}
-function mesActual(){const m=new Date().getMonth();const nombre=MESES[m];
-  const row=PLAN[etapa].find(r=>r[0]===nombre);
-  if(row) return {row,fuera:false};
-  return {row:PLAN[etapa][0],fuera:true,nombre};}
-function semanaDelAnio(){const d=new Date();const s=new Date(d.getFullYear(),0,1);return Math.floor((d-s)/604800000)}
+function semanaDelAnio(d){const s=new Date(d.getFullYear(),0,1);return Math.floor((d-s)/604800000)}
+const minDe=f=>{const m=String(f.tiempo).match(/\d+/);return m?+m[0]:10};
+const hm2min=h=>{const [a,b]=h.split(':').map(Number);return a*60+b};
+const min2hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+const fechaLarga=d=>`${DOWL[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}`;
 
-function itemFicha(f){return `<a class="item" href="#e-${f.code}"><img class="thumb" src="${f.img.replace('.png','.webp')}" alt="" loading="lazy"><div><div class="row" style="gap:6px"><span class="code">${f.code}</span><span class="t">${esc(f.nombre)}</span></div><div class="s">${esc(f.edad)} · ${esc(f.tiempo)} · ${esc(f.jugadores)}</div></div></a>`}
-function itemSesion(s){return `<a class="item" href="#s-${s.code}"><span class="code">${s.code}</span><div><div class="t">${esc(s.titulo)}</div><div class="s">${esc(s.tema)} · ${s.dur}' · ${esc(ETAPAS[s.etapa].cat)}</div></div></a>`}
-function barra(s){const tot=s.bloques.reduce((a,b)=>a+b.min,0);return `<div class="bar" aria-hidden="true">${s.bloques.map((b,i)=>`<span style="flex:${b.min};background:${PHASECOL[i%PHASECOL.length]}"></span>`).join('')}</div>`}
+/* ---------- piezas ---------- */
+function itemFicha(f,add){const ad=add?(()=>{const p=planDe(add);const has=p&&p.bloques&&p.bloques.some(b=>b.code===f.code);return `<button class="btn sm add ${has?'added':''}" data-add="${f.code}" aria-label="Agregar ${esc(f.nombre)} a la sesión">${has?'✓ Agregado':'+ Agregar'}</button>`})():'';
+  return `<div class="item"><img class="thumb" src="${IMG(f.img)}" alt="" loading="lazy"><a href="#e-${f.code}" style="text-decoration:none;flex:1;min-width:0"><div class="row" style="gap:6px"><span class="code">${f.code}</span><span class="t">${esc(f.nombre)}</span></div><div class="s">${esc(f.edad)} · ${esc(f.tiempo)} · ${esc(f.jugadores)}</div></a>${ad}</div>`}
+function itemSesion(s,extra=''){return `<a class="item" href="#s-${s.code}"><span class="code">${s.code}</span><div><div class="t">${esc(s.titulo)}</div><div class="s">${esc(s.tema)} · ${s.dur}' · ${esc(ETAPAS[s.etapa].cat)}</div></div>${extra}</a>`}
+function barra(s){return `<div class="bar" aria-hidden="true">${s.bloques.map((b,i)=>`<span style="flex:${b.min};background:${PHASECOL[i%PHASECOL.length]}"></span>`).join('')}</div>`}
+function sesionBody(s){
+  const mats=[...new Set(s.bloques.map(b=>b.material).filter(m=>m&&m!=='—'))];
+  return `<section class="card"><div class="timeline">${s.bloques.map((b,i)=>{const f=F[b.code];return `<div class="block"><div class="min">${b.min}'<small>min</small></div><div class="stack" style="gap:6px;min-width:0">
+     <div class="eyebrow" style="color:var(--pitch)">${esc(b.fase)}</div>
+     <a class="row" href="#e-${b.code}" style="text-decoration:none;gap:8px;flex-wrap:nowrap"><span class="code">${b.code}</span><strong>${esc(b.nombre)}</strong><span class="muted" aria-hidden="true">›</span></a>
+     <p class="muted">${esc(b.desc)}</p>${f?`<div class="say"><b>Decíselo así</b>“${esc(f.decilo)}”</div>`:''}</div></div>`}).join('')||'<p class="muted">Todavía no tiene ejercicios.</p>'}</div></section>
+  ${s.cierre?`<section class="card stack"><div class="eyebrow">Cierre / charla (2')</div><p>${esc(s.cierre)}</p></section>`:''}
+  ${mats.length?`<section class="card stack"><div class="eyebrow">Material para llevar</div><ul>${mats.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></section>`:''}`;
+}
 
 /* ---------- vistas ---------- */
 function vHoy(){
-  const E=ETAPAS[etapa]; const {row,fuera,nombre}=mesActual();
-  const ses=row[2].map(c=>S[c]).filter(Boolean);
-  const ch=D.charlas[semanaDelAnio()%D.charlas.length];
+  const hoy=new Date();hoy.setHours(0,0,0,0);
+  const lunes=new Date(dia);lunes.setDate(dia.getDate()-((dia.getDay()+6)%7));
+  const dias=[...Array(7)].map((_,i)=>{const d=new Date(lunes);d.setDate(lunes.getDate()+i);return d});
+  const lista=entrenos(dia);
+  const ses=lista.map(g=>({g,s:sesionDe(dia,g),k:keyOf(dia,g)}));
+  const totMin=lista.reduce((a,g)=>a+g.dur,0);
+  const mats=[...new Set(ses.flatMap(x=>x.s.bloques.map(b=>b.material)).filter(m=>m&&m!=='—'))];
+  const ch=D.charlas[semanaDelAnio(dia)%D.charlas.length];
+  const primero=lista[0], ultimo=lista[lista.length-1];
   return `
   <section class="hero">
-    <div class="eyebrow">${fuera?`${nombre} · fuera de temporada`:`${row[0]} · tema del mes`} · ${E.cat}</div>
-    <h1>${esc(fuera?'Arrancá la temporada: '+row[1]:row[1])}</h1>
-    <p>${fuera?'La planificación va de marzo a noviembre. Mientras tanto, te mostramos el primer mes para que llegues preparado.':'Elegí la sesión de hoy, abrí el modo cancha y listo: ya sabés qué hacer.'}</p>
+    <div class="eyebrow">Tu jornada · ${esc(fechaLarga(dia))}</div>
+    <h1>${lista.length?`${lista.length} entrenamiento${lista.length>1?'s':''} · ${Math.floor(totMin/60)?Math.floor(totMin/60)+' h ':''}${totMin%60?totMin%60+' min':''}`:'Día libre'}</h1>
+    <p>${lista.length?`De ${primero.hora} a ${min2hm(hm2min(ultimo.hora)+ultimo.dur)}. Cada entrenamiento ya tiene su sesión según el tema del mes; podés cambiarla o armar la tuya con las fichas.`:'No tenés grupos que entrenen este día. Elegí otro día de la semana o cargá tus horarios.'}</p>
   </section>
-  <section class="stack"><h2>Sesión de hoy</h2>
-    ${ses.map(s=>`<div class="card stack"><div class="row"><span class="code">${s.code}</span><h3 style="flex:1">${esc(s.titulo)}</h3><span class="pill">${s.dur}'</span></div>
-      <p class="muted">${esc(s.objetivo)}</p>${barra(s)}
-      <div class="row"><a class="btn" href="#s-${s.code}">Ver sesión</a><button class="btn ghost" data-cancha="${s.code}">▶ Modo cancha</button></div></div>`).join('')}
+  <div class="week" role="group" aria-label="Semana">
+    <button class="arrow" data-semana="-7" aria-label="Semana anterior">‹</button>
+    ${dias.map(d=>{const n=entrenos(d).length;return `<button class="day ${+d===+hoy?'today':''}" aria-pressed="${+d===+dia}" data-dia="${ymd(d)}"><b>${DOW[d.getDay()]}</b><span>${d.getDate()}</span><i>${'<u></u>'.repeat(Math.min(n,3))}</i></button>`}).join('')}
+    <button class="arrow" data-semana="7" aria-label="Semana siguiente">›</button>
+  </div>
+  ${+dia!==+hoy?`<button class="btn ghost sm" data-dia="${ymd(hoy)}" style="justify-self:start">Volver a hoy</button>`:''}
+  ${esEjemplo()?`<div class="card note row" style="flex-wrap:nowrap"><span style="flex:1">Estos grupos y horarios son de ejemplo. Cargá los tuyos y la jornada se arma sola.</span><a class="btn sm" href="#grupos">Mis grupos</a></div>`:''}
+  <section class="stack">
+    ${ses.map(({g,s,k})=>{const p=planDe(k);return `<div class="card slot">
+      <div class="hora">${g.hora}<small>${g.dur}'</small></div>
+      <div class="stack" style="gap:8px;min-width:0">
+        <div class="row" style="gap:6px"><strong style="font-size:16px">${esc(g.nombre)}</strong><span class="pill">${esc(ETAPAS[g.etapa].cat)}</span>${g.lugar?`<span class="muted" style="font-size:13px">· ${esc(g.lugar)}</span>`:''}</div>
+        <a class="row" href="#t-${k}" style="text-decoration:none;gap:8px;flex-wrap:nowrap"><span class="code">${s.propia?'Propia':s.code}</span><span style="flex:1;min-width:0"><strong>${esc(s.titulo)}</strong><br><span class="muted" style="font-size:13px">${p?(s.propia?'Sesión armada por vos':'Elegida por vos'):'Sugerida: '+esc((rowMes(dia,g.etapa)||PLAN[g.etapa][0])[1])} · ${s.dur}'</span></span><span class="muted">›</span></a>
+        ${s.bloques.length?barra(s):''}
+        <div class="row" style="gap:6px"><button class="btn sm" data-cancha="${k}" ${s.bloques.length?'':'disabled'}>▶ Modo cancha</button><a class="btn ghost sm" href="#elegir-${k}">Cambiar</a><a class="btn ghost sm" href="#armar-${k}">Armar propia</a><a class="btn ghost sm" href="#equipo-${g.id}">Asistencia</a></div>
+      </div></div>`}).join('')}
   </section>
-  <section class="card stack"><div class="eyebrow">Qué necesitan tus chicos · ${E.edad}</div>
-    <div class="kv"><div class="wide"><b>Cómo son</b>${esc(E.como)}</div><div class="wide"><b>Prioridad</b>${esc(E.prioridad)}</div>
-    <div><b>Formato de juego</b>${esc(E.formato)}</div><div><b>Duración sesión</b>${esc(E.dur)}</div>
-    <div><b>Explicación máxima</b>${esc(E.expl)}</div><div><b>Evitar</b>${esc(E.evitar)}</div></div>
-  </section>
-  <section class="card stack"><div class="row"><div class="eyebrow" style="flex:1">Charla de la semana · ${esc(ch.cat)}</div><span class="code">${String(ch.n).padStart(2,'0')}</span></div>
+  ${mats.length?`<section class="card stack"><div class="eyebrow">Bolso del día · material para todos los entrenamientos</div><ul>${mats.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></section>`:''}
+  <section class="card stack"><div class="row"><div class="eyebrow" style="flex:1">Charla de la semana · ${esc(ch.cat)}</div><span class="code">${pad(ch.n)}</span></div>
     <h3>${esc(ch.titulo)}</h3><p>${esc(ch.idea)}</p>
     <div class="say"><b>Preguntale al grupo</b>${esc(ch.pregunta)}</div>
     <p><strong>Desafío:</strong> ${esc(ch.desafio)}</p>
-    <a class="btn ghost sm" href="#charlas" style="justify-self:start">Ver las 40 charlas</a>
   </section>
-  <section class="card stack"><div class="eyebrow">Antes de entrenar · checklist de 5 minutos</div>
-    ${['Leí la sesión y tengo claros los 3–4 ejercicios.','Armé los espacios con conos antes de que lleguen los chicos.','Tengo pelotas infladas, pecheras y agua.','Sé cuántos chicos vienen (y tengo variante si vienen menos o más).','Pensé la frase del día (el “Decíselo así” del ejercicio principal).'].map((t,i)=>`<label class="row" style="flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="chk${i}" ${store.get('chk'+i+new Date().toDateString(),false)?'checked':''} data-chk="${i}" style="margin-top:4px"> <span>${t}</span></label>`).join('')}
-  </section>`;
+  ${lista.length?`<section class="card stack"><div class="eyebrow">Antes de salir · checklist</div>
+    ${['Leí las sesiones y tengo claros los ejercicios.','Armé los espacios con conos antes de que lleguen los chicos.','Tengo pelotas infladas, pecheras y agua.','Sé cuántos chicos vienen (y tengo variante si vienen menos o más).','Pensé la frase del día (el “Decíselo así” del ejercicio principal).'].map((t,i)=>`<label class="row" style="flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="chk${i}" ${store.get('chk'+i+ymd(dia),false)?'checked':''} data-chk="${i}" style="margin-top:4px"> <span>${t}</span></label>`).join('')}
+  </section>`:''}`;
+}
+function vEntreno(k){
+  const {d,g}=parseKey(k); if(!g) return vNo();
+  const s=sesionDe(d,g); const p=planDe(k);
+  return `<section class="stack"><div class="eyebrow">${esc(fechaLarga(d))} · ${g.hora} a ${min2hm(hm2min(g.hora)+g.dur)}${g.lugar?' · '+esc(g.lugar):''}</div>
+    <h1>${esc(g.nombre)}</h1>
+    <div class="row"><span class="code">${s.propia?'Propia':s.code}</span><strong>${esc(s.titulo)}</strong><span class="pill">${s.dur}' de ${g.dur}'</span></div>
+    ${s.objetivo?`<p><strong>Objetivo:</strong> ${esc(s.objetivo)}</p>`:''}
+    <p class="muted">${p?(s.propia?'Sesión armada por vos.':'Sesión elegida por vos.'):'Sesión sugerida por el tema del mes: '+esc((rowMes(d,g.etapa)||PLAN[g.etapa][0])[1])+'.'}</p>
+    ${s.bloques.length?barra(s):''}
+    <div class="row"><button class="btn" data-cancha="${k}" ${s.bloques.length?'':'disabled'}>▶ Modo cancha</button><a class="btn ghost" href="#elegir-${k}">Cambiar sesión</a><a class="btn ghost" href="#armar-${k}">${s.propia?'Editar':'Armar propia'}</a><a class="btn ghost" href="#equipo-${g.id}">Asistencia</a></div>
+  </section>${sesionBody(s)}`;
+}
+function vElegir(k){
+  const {d,g}=parseKey(k); if(!g) return vNo();
+  const sug=sugerida(d,g.etapa); const p=planDe(k);
+  const otras=D.sesiones.filter(s=>s.etapa===g.etapa&&s.code!==sug.code);
+  const resto=D.sesiones.filter(s=>s.etapa!==g.etapa);
+  const pick=s=>`<button class="item" data-pick="${s.code}"><span class="code">${s.code}</span><div><div class="t">${esc(s.titulo)}</div><div class="s">${esc(s.tema)} · ${s.dur}' · ${esc(ETAPAS[s.etapa].cat)}</div></div>${p&&p.code===s.code?'<span class="pill">Elegida</span>':''}</button>`;
+  return `<div class="stack"><div class="eyebrow">${esc(g.nombre)} · ${esc(fechaLarga(d))}</div><h1>Elegí la sesión</h1></div>
+   <a class="item" href="#armar-${k}" style="border-color:var(--pitch)"><span class="code">+</span><div><div class="t">Armar mi propia sesión</div><div class="s">Elegís los ejercicios de las fichas y los minutos de cada uno.</div></div></a>
+   <section class="stack"><div class="eyebrow">Sugerida para este mes</div><div class="list">${pick(sug)}</div>${p?`<button class="btn ghost sm" data-pick="" style="justify-self:start">Volver a la sugerida</button>`:''}</section>
+   <section class="stack"><div class="eyebrow">Otras de ${esc(ETAPAS[g.etapa].cat)}</div><div class="list">${otras.map(pick).join('')}</div></section>
+   <details class="card"><summary style="cursor:pointer;font-weight:600">Sesiones de otras categorías</summary><div class="list" style="margin-top:10px">${resto.map(pick).join('')}</div></details>`;
+}
+function vArmar(k){
+  const {d,g}=parseKey(k); if(!g) return vNo();
+  let p=planDe(k);
+  if(!p||p.tipo!=='propia'){const base=sesionDe(d,g);p={tipo:'propia',titulo:base.propia?base.titulo:'Mi sesión de '+DOWL[d.getDay()],objetivo:'',bloques:base.bloques.map(b=>({code:b.code,min:b.min,fase:b.fase}))};setPlan(k,p)}
+  store.set('armando',k);
+  const tot=p.bloques.reduce((a,b)=>a+(+b.min||0),0);
+  return `<div class="stack"><div class="eyebrow">${esc(g.nombre)} · ${esc(fechaLarga(d))} · ${g.hora}</div><h1>Armá tu sesión</h1>
+    <p class="muted">Arrancás con los ejercicios de la sesión sugerida. Cambiá minutos, sacá o sumá fichas del kit.</p></div>
+   <div class="card stack">
+    <label class="field"><span>Nombre de la sesión</span><input type="text" id="ptit" value="${esc(p.titulo)}" data-pf="titulo"></label>
+    <label class="field"><span>Objetivo del día</span><input type="text" id="pobj" value="${esc(p.objetivo||'')}" placeholder="Ej.: que se animen a encarar" data-pf="objetivo"></label>
+   </div>
+   <div class="card"><div class="row" style="margin-bottom:4px"><div class="eyebrow" style="flex:1">Ejercicios</div><span class="total ${tot>g.dur?'over':''}">${tot}' de ${g.dur}'</span></div>
+    ${p.bloques.map((b,i)=>{const f=F[b.code];if(!f)return '';return `<div class="blk"><div style="min-width:0"><a href="#e-${b.code}" class="row" style="gap:6px;text-decoration:none;flex-wrap:nowrap"><span class="code">${b.code}</span><strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.nombre)}</strong></a>
+      <div class="row" style="gap:6px;margin-top:6px;flex-wrap:nowrap"><select data-bf="fase" data-i="${i}" aria-label="Parte de la sesión">${FASES.map(x=>`<option ${x.toLowerCase()===String(b.fase).toLowerCase()?'selected':''}>${x}</option>`).join('')}</select><input type="number" min="1" max="60" value="${b.min}" data-bf="min" data-i="${i}" aria-label="Minutos"><span class="muted">min</span></div></div>
+      <div class="ctl"><button class="iconb" data-mv="-1" data-i="${i}" aria-label="Subir">↑</button><button class="iconb" data-mv="1" data-i="${i}" aria-label="Bajar">↓</button><button class="iconb" data-rm="${i}" aria-label="Quitar">✕</button></div></div>`}).join('')||'<p class="muted" style="padding:8px 0">Sin ejercicios todavía.</p>'}
+   </div>
+   <div class="row"><a class="btn" href="#ejercicios">+ Agregar ejercicios</a><a class="btn ghost" href="#t-${k}">Listo, ver sesión</a></div>
+   ${tot>g.dur?`<p class="note" style="color:var(--warn)">Te pasás ${tot-g.dur}' del horario del grupo. Recortá minutos o sacá un ejercicio.</p>`:`<p class="note">Te quedan ${g.dur-tot}' libres para explicar, tomar agua y la charla de cierre.</p>`}
+   <button class="btn ghost sm" data-descartar="${k}" style="justify-self:start">Descartar y volver a la sugerida</button>`;
 }
 function vSesiones(){
   const tabs=[1,2,3,4].map(e=>`<button class="chip" aria-pressed="${e===etapa}" data-etapa="${e}">${ETAPAS[e].cat}</button>`).join('');
-  const list=D.sesiones.filter(s=>s.etapa===etapa);
-  return `<div class="stack"><h1>Sesiones modelo</h1><p class="muted">24 sesiones completas, 6 por etapa. Todas siguen la misma estructura: entrada en calor, técnica, juego, partido y cierre.</p></div>
+  return `<div class="stack"><h1>Sesiones modelo</h1><p class="muted">24 sesiones completas, 6 por etapa: entrada en calor, técnica, juego, partido y cierre.</p></div>
   <div class="chips" role="group" aria-label="Etapa">${tabs}</div>
-  <div class="list">${list.map(itemSesion).join('')}</div>`;
+  <div class="list">${D.sesiones.filter(s=>s.etapa===etapa).map(s=>itemSesion(s)).join('')}</div>`;
 }
 function vSesion(code){
   const s=S[code]; if(!s) return vNo();
-  const mats=[...new Set(s.bloques.map(b=>b.material).filter(m=>m&&m!=='—'))];
   return `<section class="stack"><div class="row"><span class="code">${s.code}</span><span class="pill">${esc(ETAPAS[s.etapa].cat)}</span><span class="pill">${s.dur}'</span><span class="pill">${esc(s.tema)}</span></div>
     <h1>${esc(s.titulo)}</h1><p><strong>Objetivo del día:</strong> ${esc(s.objetivo)}</p>${barra(s)}
-    <div class="row"><button class="btn" data-cancha="${s.code}">▶ Modo cancha</button></div></section>
-  <section class="card"><div class="timeline">${s.bloques.map((b,i)=>{const f=F[b.code];return `<div class="block"><div class="min">${b.min}'<small>min</small></div><div class="stack" style="gap:6px;min-width:0">
-     <div class="eyebrow" style="color:${PHASECOL[i%PHASECOL.length]==='#9db0a2'?'var(--muted)':'var(--pitch)'}">${esc(b.fase)}</div>
-     <a class="row" href="#e-${b.code}" style="text-decoration:none;gap:8px;flex-wrap:nowrap"><span class="code">${b.code}</span><strong>${esc(b.nombre)}</strong><span class="muted" aria-hidden="true">›</span></a>
-     <p class="muted">${esc(b.desc)}</p>${f?`<div class="say"><b>Decíselo así</b>“${esc(f.decilo)}”</div>`:''}</div></div>`}).join('')}</div></section>
-  ${s.cierre?`<section class="card stack"><div class="eyebrow">Cierre / charla (2')</div><p>${esc(s.cierre)}</p></section>`:''}
-  <section class="card stack"><div class="eyebrow">Material para llevar</div><ul>${mats.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></section>`;
+    <div class="row"><button class="btn" data-cancha="${s.code}">▶ Modo cancha</button></div></section>${sesionBody(s)}`;
 }
-let fq=store.get('fq',''), fv=store.get('fv','all'), fe=store.get('fe',true);
+let fq=store.get('fq',''), fv=store.get('fv','all');
+function armandoCtx(){const k=store.get('armando',null);if(!k)return null;const {d,g}=parseKey(k);if(!g)return null;return {k,d,g}}
 function vEjercicios(){
   const vols=[['all','Todos'],['T','Técnica'],['J','Juegos'],['A','Arqueros'],['F','Físico']];
-  return `<div class="stack"><h1>Ejercicios</h1><p class="muted">120 fichas con diagrama, la frase para explicarlo y qué corregir.</p></div>
+  const a=armandoCtx();
+  return `${a?`<div class="banner"><span style="flex:1;min-width:0">Agregando a <strong>${esc(a.g.nombre)}</strong> · ${esc(DOWL[a.d.getDay()])} ${a.g.hora}</span><a class="btn sm" href="#armar-${a.k}">Volver a mi sesión</a><button class="btn sm" data-salir-armar="1" style="background:transparent;color:inherit;border:1px solid currentColor">Salir</button></div>`:''}
+  <div class="stack"><h1>Ejercicios</h1><p class="muted">120 fichas con diagrama, la frase para explicarlo y qué corregir.</p></div>
   <input type="search" id="q" placeholder="Buscar: rondo, tiro, conos, 1 vs 1…" value="${esc(fq)}" aria-label="Buscar ejercicios">
-  <div class="chips" role="group" aria-label="Volumen">${vols.map(([k,n])=>`<button class="chip" aria-pressed="${fv===k}" data-vol="${k}">${n}</button>`).join('')}
-   <button class="chip" aria-pressed="${fe}" data-edadf="1">Solo ${ETAPAS[etapa].cat}</button></div>
+  <div class="chips" role="group" aria-label="Volumen">${vols.map(([k,n])=>`<button class="chip" aria-pressed="${fv===k}" data-vol="${k}">${n}</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Edad">${[0,1,2,3,4].map(e=>`<button class="chip" aria-pressed="${(store.get('fe2',a?a.g.etapa:0))===e}" data-fe="${e}">${e?ETAPAS[e].cat:'Todas las edades'}</button>`).join('')}</div>
   <div id="res" class="list"></div>`;
 }
 function filtrarEj(){
   const q=fq.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  const [a,b]=ETAPAS[etapa].rango;
-  const r=D.fichas.filter(f=>(fv==='all'||f.code[0]===fv)&&(!fe||(f.rango[0]<=b&&f.rango[1]>=a))&&
+  const a=armandoCtx(); const fe=store.get('fe2',a?a.g.etapa:0);
+  const rg=fe?ETAPAS[fe].rango:null;
+  const r=D.fichas.filter(f=>(fv==='all'||f.code[0]===fv)&&(!rg||(f.rango[0]<=rg[1]&&f.rango[1]>=rg[0]))&&
     (!q||(f.code+' '+f.nombre+' '+f.objetivo+' '+f.material+' '+subvol(f.code)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
   let out='',last='';
-  r.forEach(f=>{const g=VOLS[f.code[0]].n+' · '+subvol(f.code);if(g!==last){out+=`<div class="eyebrow" style="margin-top:8px">${esc(g)}</div>`;last=g}out+=itemFicha(f)});
-  $('#res').innerHTML=out||`<div class="card muted">No hay ejercicios con ese filtro. Probá sacar “Solo ${ETAPAS[etapa].cat}” o buscá otra palabra.</div>`;
+  r.forEach(f=>{const g=VOLS[f.code[0]].n+' · '+subvol(f.code);if(g!==last){out+=`<div class="eyebrow" style="margin-top:8px">${esc(g)}</div>`;last=g}out+=itemFicha(f,a&&a.k)});
+  $('#res').innerHTML=out||`<div class="card muted">No hay ejercicios con ese filtro. Probá con otra edad o buscá otra palabra.</div>`;
 }
 function vEjercicio(code){
   const f=F[code]; if(!f) return vNo();
-  const usos=fichaUsos(code);
-  return `<section class="stack"><div class="row"><span class="code">${f.code}</span><span class="pill">Vol. ${VOLS[f.code[0]].v} · ${esc(subvol(f.code))}</span></div>
+  const usos=fichaUsos(code); const a=armandoCtx();
+  const has=a&&(planDe(a.k)?.bloques||[]).some(b=>b.code===code);
+  return `${a?`<div class="banner"><span style="flex:1;min-width:0">Armando la sesión de <strong>${esc(a.g.nombre)}</strong></span><button class="btn sm ${has?'added':''}" data-add="${code}">${has?'✓ Agregado':'+ Agregar a mi sesión'}</button></div>`:''}
+  <section class="stack"><div class="row"><span class="code">${f.code}</span><span class="pill">Vol. ${VOLS[f.code[0]].v} · ${esc(subvol(f.code))}</span></div>
    <h1>${esc(f.nombre)}</h1><p><strong>Objetivo:</strong> ${esc(f.objetivo)}</p></section>
-  <img class="diagram" src="${f.img.replace('.png','.webp')}" alt="Diagrama del ejercicio ${esc(f.nombre)}">
+  <img class="diagram" src="${IMG(f.img)}" alt="Diagrama del ejercicio ${esc(f.nombre)}">
   <div class="kv"><div><b>Edad</b>${esc(f.edad)}</div><div><b>Jugadores</b>${esc(f.jugadores)}</div><div><b>Tiempo</b>${esc(f.tiempo)}</div><div><b>Espacio</b>${esc(f.espacio)}</div><div class="wide"><b>Material</b>${esc(f.material)}</div></div>
   <div class="say"><b>Decíselo así</b>“${esc(f.decilo)}”</div>
   <section class="card stack"><h2>Cómo se juega</h2><ol>${f.como.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>
   <section class="card stack"><h2>Variantes</h2><ul>${f.variantes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
   <section class="card stack"><h2>Qué corregir</h2><ul>${f.corregir.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
-  ${usos.length?`<section class="stack"><div class="eyebrow">Aparece en estas sesiones</div><div class="list">${usos.map(itemSesion).join('')}</div></section>`:''}`;
+  ${usos.length?`<section class="stack"><div class="eyebrow">Aparece en estas sesiones modelo</div><div class="list">${usos.map(s=>itemSesion(s)).join('')}</div></section>`:''}`;
 }
+/* ----- grupos ----- */
+function vGrupos(){
+  const gs=grupos();
+  return `<div class="stack"><h1>Mis grupos y horarios</h1><p class="muted">Cargá cada categoría que entrenás, qué días y a qué hora. Con eso se arma tu jornada.</p></div>
+  ${esEjemplo()?`<div class="card note">Estos grupos son de ejemplo. Editalos o borralos y agregá los tuyos.</div>`:''}
+  <div class="list">${gs.map(g=>`<a class="item" href="#grupo-${g.id}"><span class="code">${g.hora}</span><div><div class="t">${esc(g.nombre)}</div><div class="s">${esc(ETAPAS[g.etapa].cat)} · ${g.dias.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(x=>DOW[x]).join(', ')} · ${g.dur}'${g.lugar?' · '+esc(g.lugar):''}</div></div><span class="muted">›</span></a>`).join('')}</div>
+  <a class="btn" href="#grupo-nuevo" style="justify-self:start">+ Agregar grupo</a>`;
+}
+function vGrupo(id){
+  const g=id==='nuevo'?{id:'',nombre:'',etapa:2,dias:[],hora:'18:00',dur:75,lugar:''}:grupo(id);
+  if(!g) return vNo();
+  return `<div class="stack"><h1>${id==='nuevo'?'Nuevo grupo':'Editar grupo'}</h1></div>
+  <form id="gform" class="card stack" data-gid="${esc(g.id)}">
+   <label class="field"><span>Nombre</span><input type="text" id="gn" required value="${esc(g.nombre)}" placeholder="Ej.: Sub-9 Club Defensores"></label>
+   <label class="field"><span>Categoría</span><select id="ge">${[1,2,3,4].map(e=>`<option value="${e}" ${g.etapa===e?'selected':''}>${ETAPAS[e].cat}</option>`).join('')}</select></label>
+   <div class="field"><span>Días</span><div class="chips" style="flex-wrap:wrap">${[1,2,3,4,5,6,0].map(x=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="gd" value="${x}" ${g.dias.includes(x)?'checked':''}>${DOW[x]}</label>`).join('')}</div></div>
+   <div class="kv" style="gap:10px"><label class="field" style="background:none;padding:0"><span>Hora</span><input type="time" id="gh" value="${g.hora}" required></label>
+   <label class="field" style="background:none;padding:0"><span>Duración (min)</span><input type="number" id="gdur" min="20" max="180" value="${g.dur}"></label></div>
+   <label class="field"><span>Lugar</span><input type="text" id="gl" value="${esc(g.lugar||'')}" placeholder="Ej.: Cancha 1"></label>
+   <p id="gerr" class="note" style="color:var(--warn)" hidden>Elegí al menos un día.</p>
+   <div class="row"><button class="btn" type="submit">Guardar</button><a class="btn ghost" href="#grupos">Cancelar</a></div>
+  </form>
+  ${id!=='nuevo'?`<div id="gdel"><button class="btn ghost sm" data-gdel="1">Borrar este grupo</button></div>`:''}`;
+}
+function saveGrupos(gs){store.set('grupos',gs)}
+/* ----- otras ----- */
 function vPlan(){
-  const {row}=mesActual();
-  return `<div class="stack"><h1>Temporada</h1><p class="muted">Marzo a noviembre. Cada mes tiene un tema y la última semana se repite lo que más costó. Repetí la sesión 2 veces en el mes y la segunda usá las variantes “más difícil”.</p></div>
+  const row=rowMes(new Date(),etapa);
+  return `<div class="stack"><h1>Temporada</h1><p class="muted">Marzo a noviembre. Cada mes tiene un tema y la última semana se repite lo que más costó. Tu jornada usa esta tabla para sugerir la sesión de cada entrenamiento.</p></div>
   <div class="chips" role="group" aria-label="Etapa">${[1,2,3,4].map(e=>`<button class="chip" aria-pressed="${e===etapa}" data-etapa="${e}">${ETAPAS[e].cat}</button>`).join('')}</div>
   <div class="card scroll"><table><thead><tr><th>Mes</th><th>Tema principal</th><th>Sesiones</th></tr></thead><tbody>
   ${PLAN[etapa].map(r=>`<tr class="${r===row?'now':''}"><td>${r[0]}</td><td>${esc(r[1])}</td><td><div class="row" style="gap:4px">${r[2].map(c=>`<a class="code" href="#s-${c}" style="text-decoration:none">${c}</a>`).join('')}</div></td></tr>`).join('')}
   </tbody></table></div>
+  <section class="card stack"><h2>Qué necesitan · ${ETAPAS[etapa].edad}</h2><div class="kv"><div class="wide"><b>Cómo son</b>${esc(ETAPAS[etapa].como)}</div><div class="wide"><b>Prioridad</b>${esc(ETAPAS[etapa].prioridad)}</div><div><b>Formato</b>${esc(ETAPAS[etapa].formato)}</div><div><b>Explicación máxima</b>${esc(ETAPAS[etapa].expl)}</div><div class="wide"><b>Evitar</b>${esc(ETAPAS[etapa].evitar)}</div></div></section>
   <section class="card stack"><h2>Tu semana</h2><div class="scroll"><table><tbody>
-   <tr><th>1 por semana</th><td>La sesión modelo completa del tema del mes. Agregá 5' de desafío de habilidad (T40) para que practiquen en casa.</td></tr>
+   <tr><th>1 por semana</th><td>La sesión modelo completa del tema del mes. Agregá 5' de desafío de habilidad (T40).</td></tr>
    <tr><th>2 por semana</th><td>Día 1: sesión modelo del tema. Día 2: misma estructura con otros ejercicios del mismo tema + prevención (F17/F18) en Sub-10 o más.</td></tr>
-   <tr><th>3 por semana</th><td>Día 1: tema técnico. Día 2: tema táctico (juegos reducidos). Día 3: corto y liviano, rondos + partido. Si hay partido el fin de semana, el día anterior es el más liviano.</td></tr>
-  </tbody></table></div></section>
-  <section class="card stack"><h2>El día del partido</h2><ol>
-   <li>Llegar 30–40' antes. Charla corta de 2' con el equipo (una sola idea).</li><li>Activación pre-partido de 10' (<a href="#e-F07">F07</a>).</li>
-   <li>Formación y minutos: todos juegan.</li><li>Entretiempo: agua y una corrección positiva.</li><li>Después: felicitar el esfuerzo, no solo el resultado.</li></ol></section>`;
+   <tr><th>3 por semana</th><td>Día 1: tema técnico. Día 2: tema táctico. Día 3: corto y liviano, rondos + partido.</td></tr>
+  </tbody></table></div></section>`;
 }
 let cf=store.get('cf','Todas');
 function vCharlas(){
   const cats=['Todas',...new Set(D.charlas.map(c=>c.cat))];
-  const list=D.charlas.filter(c=>cf==='Todas'||c.cat===cf);
-  return `<div class="stack"><h1>40 charlas de 5 minutos</h1><p class="muted">Una por semana, en el cierre. Contá la idea con tus palabras, hacé la pregunta y proponé el desafío.</p></div>
+  return `<div class="stack"><h1>40 charlas de 5 minutos</h1><p class="muted">Una por semana, en el cierre. Contá la idea, hacé la pregunta y proponé el desafío.</p></div>
   <div class="chips" role="group" aria-label="Tema">${cats.map(c=>`<button class="chip" aria-pressed="${c===cf}" data-cf="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  <div class="list">${list.map(c=>`<details class="card"><summary class="row" style="cursor:pointer;flex-wrap:nowrap"><span class="code">${String(c.n).padStart(2,'0')}</span><strong style="flex:1">${esc(c.titulo)}</strong><span class="pill">${esc(c.cat)}</span></summary>
+  <div class="list">${D.charlas.filter(c=>cf==='Todas'||c.cat===cf).map(c=>`<details class="card"><summary class="row" style="cursor:pointer;flex-wrap:nowrap"><span class="code">${pad(c.n)}</span><strong style="flex:1">${esc(c.titulo)}</strong><span class="pill">${esc(c.cat)}</span></summary>
     <div class="stack" style="margin-top:10px"><p>${esc(c.idea)}</p><div class="say"><b>Preguntale al grupo</b>${esc(c.pregunta)}</div><p><strong>Desafío:</strong> ${esc(c.desafio)}</p></div></details>`).join('')}</div>`;
 }
 function vMas(){
   const t=(h,n,d)=>`<a class="tile" href="${h}"><span class="t">${n}</span><span class="muted">${d}</span></a>`;
-  return `<h1>Más del kit</h1><div class="grid2">
-   ${t('#plan','Temporada','Tema de cada mes y cómo repartir la semana.')}
+  return `<h1>Más</h1><div class="grid2">
+   ${t('#grupos','Mis grupos y horarios','Categorías, días, horas y lugar de cada entrenamiento.')}
+   ${t('#plan','Temporada','Tema de cada mes y qué necesita cada edad.')}
    ${t('#charlas','Charlas','40 charlas de valores para el cierre.')}
    ${t('#guias','Guías y bonos','Padres, partidos, primeros auxilios, reglamento y planillas.')}
    ${t('#ajustes','Tema y datos','Modo claro u oscuro, y borrar los datos de este celular.')}</div>`;
 }
-function vGuias(){
-  return `<h1>Guías y bonos</h1>${GUIAS.map(([g,ps])=>`<section class="stack"><div class="eyebrow">${esc(g)}</div><div class="list">${ps.map(([k,n])=>`<a class="item" href="#g-${k}"><div><div class="t">${esc(n)}</div></div><span class="muted">›</span></a>`).join('')}</div></section>`).join('')}`;
-}
+function vGuias(){return `<h1>Guías y bonos</h1>${GUIAS.map(([g,ps])=>`<section class="stack"><div class="eyebrow">${esc(g)}</div><div class="list">${ps.map(([k,n])=>`<a class="item" href="#g-${k}"><div><div class="t">${esc(n)}</div></div><span class="muted">›</span></a>`).join('')}</div></section>`).join('')}`}
 function vGuia(k){
   let name='',grp='',all=[];GUIAS.forEach(([g,ps])=>ps.forEach(p=>{all.push(p);if(p[0]===k){name=p[1];grp=g}}));
   if(!name) return vNo();
@@ -339,56 +485,56 @@ function vGuia(k){
    <img class="page-img" src="pg/${k}.webp" alt="Página del kit: ${esc(name)}">
    <div class="row" style="justify-content:space-between">${prev?`<a class="btn ghost sm" href="#g-${prev[0]}">‹ ${esc(prev[1])}</a>`:'<span></span>'}${next?`<a class="btn ghost sm" href="#g-${next[0]}">${esc(next[1])} ›</a>`:''}</div>`;
 }
-/* ----- equipo / asistencia ----- */
-function team(){return store.get('team.'+etapa,null)}
-function vEquipo(){
-  let T=team();
-  const ejemplo=!T;
+/* ----- asistencia por grupo ----- */
+let eqg=store.get('eqg',null);
+function vEquipo(gid){
+  const gs=grupos(); if(gid) {eqg=gid;store.set('eqg',gid)}
+  let g=grupo(eqg)||entrenos(new Date())[0]||gs[0]; if(!g) return `<h1>Asistencia</h1><div class="card">Primero cargá un grupo. <a href="#grupos">Mis grupos</a></div>`;
+  const key='team.'+g.id; let T=store.get(key,null); const ejemplo=!T;
   if(!T) T={jug:['Benja','Lola','Thiago','Mateo','Valen','Juani','Sofi','Tomi'],dias:{}};
-  const hoy=new Date().toISOString().slice(0,10);
-  const d=T.dias[hoy]||{};
-  const fechas=Object.keys(T.dias).sort();
+  const hoy=ymd(new Date()); const d=T.dias[hoy]||{}; const fechas=Object.keys(T.dias).sort();
   const pct=n=>{if(!fechas.length)return '–';const p=fechas.filter(f=>['P','J'].includes(T.dias[f][n])).length;return Math.round(100*p/fechas.length)+'%'};
-  return `<div class="stack"><h1>Asistencia</h1><p class="muted">${ETAPAS[etapa].cat}. Tocá cada nombre para marcar <b>P</b> presente, <b>A</b> ausente o <b>J</b> justificado. ${fechas.length?`Llevás ${fechas.length} entrenamiento${fechas.length>1?'s':''} registrados.`:''}</p></div>
+  const pres=Object.values(d).filter(v=>v==='P').length;
+  return `<div class="stack"><h1>Asistencia</h1></div>
+  <div class="chips" role="group" aria-label="Grupo">${gs.map(x=>`<a class="chip" aria-pressed="${x.id===g.id}" href="#equipo-${x.id}" style="text-decoration:none">${esc(x.nombre)}</a>`).join('')}</div>
+  <p class="muted">Tocá cada nombre: <b>P</b> presente, <b>A</b> ausente, <b>J</b> justificado. ${fechas.length?`Llevás ${fechas.length} entrenamiento${fechas.length>1?'s':''} registrados.`:''}</p>
   ${ejemplo?`<div class="card note">Estos nombres son de ejemplo. Agregá a tus jugadores y borrá los que no van: la lista se guarda en este celular.</div>`:''}
-  <div class="card"><div class="row" style="margin-bottom:6px"><div class="eyebrow" style="flex:1">Entrenamiento de hoy · ${new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'})}</div><span class="eyebrow">% año</span></div>
+  <div class="card" data-team="${g.id}"><div class="row" style="margin-bottom:6px"><div class="eyebrow" style="flex:1">Hoy · ${esc(fechaLarga(new Date()))} · ${pres} presentes</div><span class="eyebrow">% año</span></div>
    ${T.jug.map((n,i)=>`<div class="att"><span class="n">${esc(n)}</span><button class="tog" data-att="${i}" data-v="${d[n]||''}" aria-label="Asistencia de ${esc(n)}">${d[n]||'—'}</button><span class="pct">${pct(n)}</span><button class="btn ghost sm" data-del="${i}" aria-label="Quitar a ${esc(n)}">✕</button></div>`).join('')}
   </div>
-  <form id="add" class="row" style="flex-wrap:nowrap"><input type="text" id="nuevo" placeholder="Nombre del jugador" aria-label="Nombre del jugador" autocomplete="off"><button class="btn" type="submit">Agregar</button></form>
-  <p class="note">Si un chico falta 2 o 3 veces seguidas, hablá con la familia sin reprochar: recibilo siempre con alegría.</p>`;
+  <form id="add" class="row" style="flex-wrap:nowrap"><input type="text" id="nuevo" placeholder="Nombre del jugador" aria-label="Nombre del jugador" autocomplete="off"><button class="btn" type="submit">Agregar</button></form>`;
 }
-function saveTeamFromView(mut){
-  let T=team()||{jug:['Benja','Lola','Thiago','Mateo','Valen','Juani','Sofi','Tomi'],dias:{}};
-  mut(T);store.set('team.'+etapa,T);render();
-}
+function saveTeam(gid,mut){const key='team.'+gid;let T=store.get(key,null)||{jug:['Benja','Lola','Thiago','Mateo','Valen','Juani','Sofi','Tomi'],dias:{}};mut(T);store.set(key,T);render()}
 function vAjustes(){
   const th=store.get('theme','system');
   return `<h1>Tema y datos</h1><div class="card stack"><div class="eyebrow">Apariencia</div><div class="chips">${[['system','Automático'],['light','Claro'],['dark','Oscuro']].map(([k,n])=>`<button class="chip" aria-pressed="${th===k}" data-theme-set="${k}">${n}</button>`).join('')}</div></div>
-   <div class="card stack"><div class="eyebrow">Datos guardados en este celular</div><p class="muted">Tu categoría, la lista de jugadores y la asistencia se guardan solo en este dispositivo.</p>
+   <div class="card stack"><div class="eyebrow">Datos guardados en este celular</div><p class="muted">Tus grupos, sesiones armadas, jugadores y asistencia se guardan solo en este dispositivo.</p>
    <div id="wipe"><button class="btn ghost" data-wipe="1">Borrar mis datos</button></div></div>`;
 }
-function vNo(){return `<div class="card">No encontramos esa página. <a href="#hoy">Volver a Hoy</a></div>`}
+function vNo(){return `<div class="card">No encontramos esa página. <a href="#hoy">Volver a tu jornada</a></div>`}
 
 /* ----- modo cancha ----- */
 let fm=null;
-function abrirCancha(code){
-  const s=S[code];fm={s,i:0,left:s.bloques[0].min*60,run:false,t:null};
+function resolver(tok){if(S[tok])return S[tok];const {d,g}=parseKey(tok);return g?sesionDe(d,g):null}
+function abrirCancha(tok){
+  const s=resolver(tok); if(!s||!s.bloques.length) return;
+  fm={s,i:0,left:s.bloques[0].min*60,run:false,t:null};
   $('#fm').hidden=false;document.body.style.overflow='hidden';
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>fm&&(fm.lock=l)).catch(()=>{})}catch(e){}
   drawFM();
 }
 function cerrarCancha(){if(!fm)return;clearInterval(fm.t);try{fm.lock&&fm.lock.release()}catch(e){}fm=null;$('#fm').hidden=true;document.body.style.overflow=''}
-function fmt(sec){const neg=sec<0;sec=Math.abs(sec);return (neg?'+':'')+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function fmt(sec){const neg=sec<0;sec=Math.abs(sec);return (neg?'+':'')+Math.floor(sec/60)+':'+pad(sec%60)}
 function drawFM(){
   const {s,i}=fm;const b=s.bloques[i];const f=F[b.code];
   $('#fm').innerHTML=`<div class="fm-in">
-   <div class="row"><span class="code">${s.code}</span><strong style="flex:1">${esc(s.titulo)}</strong><button class="btn ghost sm" id="fmx" style="background:rgba(255,255,255,.12);color:#fff;border:0">Salir</button></div>
+   <div class="row"><span class="code">${s.propia?'Propia':s.code}</span><strong style="flex:1">${esc(s.titulo)}</strong><button class="btn ghost sm" id="fmx" style="background:rgba(255,255,255,.12);color:#fff;border:0">Salir</button></div>
    <div class="fm-steps">${s.bloques.map((_,k)=>`<span class="${k<i?'done':k===i?'cur':''}"></span>`).join('')}</div>
    <div class="eyebrow" style="color:rgba(255,255,255,.75)">${i+1} de ${s.bloques.length} · ${esc(b.fase)} · ${b.min}'</div>
    <h1 style="color:#fff">${b.code} · ${esc(b.nombre)}</h1>
-   <div class="clock ${fm.left<0?'over':''}" id="clk" aria-live="off">${fmt(fm.left)}</div>
+   <div class="clock ${fm.left<0?'over':''}" id="clk">${fmt(fm.left)}</div>
    <div class="fm-ctrl"><button id="fmp">‹ Anterior</button><button class="go" id="fmg">${fm.run?'Pausa':'Arrancar'}</button><button id="fmn">${i<s.bloques.length-1?'Siguiente ›':'Cierre ›'}</button></div>
-   ${f?`<div class="fm-say">“${esc(f.decilo)}”</div><img class="fm-diag" src="${f.img.replace('.png','.webp')}" alt="">
+   ${f?`<div class="fm-say">“${esc(f.decilo)}”</div><img class="fm-diag" src="${IMG(f.img)}" alt="">
    <details style="background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px"><summary style="cursor:pointer;font-weight:600">Cómo se juega</summary><ol style="margin-top:8px">${f.como.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}
   </div>`;
   $('#fmx').onclick=cerrarCancha;
@@ -397,7 +543,7 @@ function drawFM(){
 }
 function tick(){if(!fm)return;fm.left--;const c=$('#clk');if(c){c.textContent=fmt(fm.left);c.classList.toggle('over',fm.left<0)}}
 function go(d){const n=fm.i+d;if(n<0)return;if(n>=fm.s.bloques.length){clearInterval(fm.t);
-  $('#fm').innerHTML=`<div class="fm-in" style="align-content:center;text-align:center"><div class="eyebrow" style="color:rgba(255,255,255,.75)">Cierre / charla (2')</div><div class="fm-say" style="text-align:left">${esc(fm.s.cierre||'¿Qué aprendimos hoy?')}</div><button class="btn" style="background:var(--badge);color:var(--badge-fg)" id="fmx">Terminar entrenamiento</button></div>`;$('#fmx').onclick=cerrarCancha;return}
+  $('#fm').innerHTML=`<div class="fm-in" style="align-content:center;text-align:center"><div class="eyebrow" style="color:rgba(255,255,255,.75)">Cierre / charla (2')</div><div class="fm-say" style="text-align:left">${esc(fm.s.cierre||'¿Qué aprendimos hoy? ¿Quién se animó a algo nuevo?')}</div><button class="btn" style="background:var(--badge);color:var(--badge-fg)" id="fmx">Terminar entrenamiento</button></div>`;$('#fmx').onclick=cerrarCancha;return}
   fm.i=n;fm.left=fm.s.bloques[n].min*60;drawFM()}
 
 /* ----- router ----- */
@@ -405,45 +551,61 @@ function applyTheme(){const t=store.get('theme','system');if(t==='system')docume
 function render(){
   if(!D)return;
   const h=(location.hash||'#hoy').slice(1);let html,tab;
-  if(h==='hoy'||!h){html=vHoy();tab='hoy'}
-  else if(h==='sesiones'){html=vSesiones();tab='sesiones'}
-  else if(h.startsWith('s-')){html=vSesion(h.slice(2));tab='sesiones'}
-  else if(h==='ejercicios'){html=vEjercicios();tab='ejercicios'}
-  else if(h.startsWith('e-')){html=vEjercicio(h.slice(2));tab='ejercicios'}
-  else if(h==='equipo'){html=vEquipo();tab='equipo'}
-  else if(h==='plan'){html=vPlan();tab='mas'}
-  else if(h==='charlas'){html=vCharlas();tab='mas'}
-  else if(h==='guias'){html=vGuias();tab='mas'}
-  else if(h.startsWith('g-')){html=vGuia(h.slice(2));tab='mas'}
-  else if(h==='ajustes'){html=vAjustes();tab='mas'}
-  else if(h==='mas'){html=vMas();tab='mas'}
-  else {html=vNo();tab=''}
+  const R=[['hoy',vHoy,'hoy'],['t-',vEntreno,'hoy'],['elegir-',vElegir,'hoy'],['armar-',vArmar,'hoy'],['sesiones',vSesiones,'sesiones'],['s-',vSesion,'sesiones'],
+   ['ejercicios',vEjercicios,'ejercicios'],['e-',vEjercicio,'ejercicios'],['equipo-',vEquipo,'equipo'],['equipo',()=>vEquipo(),'equipo'],['grupos',vGrupos,'mas'],['grupo-',vGrupo,'mas'],
+   ['plan',vPlan,'mas'],['charlas',vCharlas,'mas'],['guias',vGuias,'mas'],['g-',vGuia,'mas'],['ajustes',vAjustes,'mas'],['mas',vMas,'mas']];
+  const r=h?R.find(([p])=>p.endsWith('-')?h.startsWith(p):h===p):R[0];
+  if(r){html=r[0].endsWith('-')?r[1](h.slice(r[0].length)):r[1]();tab=r[2]}else{html=vNo();tab=''}
   $('#view').innerHTML=html;
-  document.querySelectorAll('.nav a').forEach(a=>a.toggleAttribute('aria-current',false)||a.dataset.k===tab&&a.setAttribute('aria-current','page'));
-  $('#back').hidden=!/^(s-|e-|g-|plan|charlas|guias|ajustes)/.test(h);
-  selE.value=etapa;
+  document.querySelectorAll('.nav a').forEach(a=>{a.removeAttribute('aria-current');if(a.dataset.k===tab)a.setAttribute('aria-current','page')});
+  $('#back').hidden=!/^(s-|e-|g-|t-|elegir-|armar-|grupo|plan|charlas|guias|ajustes)/.test(h);
   if(h==='ejercicios'){filtrarEj();const q=$('#q');q.addEventListener('input',()=>{fq=q.value;store.set('fq',fq);filtrarEj()})}
-  const add=$('#add');if(add)add.addEventListener('submit',e=>{e.preventDefault();const v=$('#nuevo').value.trim();if(!v)return;saveTeamFromView(T=>T.jug.push(v))});
+  const add=$('#add');if(add)add.addEventListener('submit',e=>{e.preventDefault();const v=$('#nuevo').value.trim();if(!v)return;saveTeam($('[data-team]').dataset.team,T=>T.jug.push(v))});
+  const gf=$('#gform');if(gf)gf.addEventListener('submit',e=>{e.preventDefault();
+    const dias=[...gf.querySelectorAll('input[name=gd]:checked')].map(x=>+x.value);if(!dias.length){$('#gerr').hidden=false;return}
+    const gs=grupos().slice();const id=gf.dataset.gid||('g'+Date.now().toString(36));
+    const g={id,nombre:$('#gn').value.trim()||'Mi grupo',etapa:+$('#ge').value,dias,hora:$('#gh').value||'18:00',dur:Math.max(20,+$('#gdur').value||60),lugar:$('#gl').value.trim()};
+    const i=gs.findIndex(x=>x.id===id);if(i>=0)gs[i]=g;else gs.push(g);saveGrupos(gs);location.hash='#grupos'});
 }
 let lastHash='';
-window.addEventListener('hashchange',()=>{render();if(!location.hash.startsWith('#'+lastHash))window.scrollTo(0,0);lastHash=location.hash.slice(1)});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);lastHash=location.hash.slice(1)});
 $('#back').addEventListener('click',()=>{if(history.length>1)history.back();else location.hash='#hoy'});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-cancha],[data-etapa],[data-vol],[data-edadf],[data-cf],[data-att],[data-del],[data-theme-set],[data-wipe]');if(!t)return;
-  if(t.dataset.cancha)abrirCancha(t.dataset.cancha);
-  else if(t.dataset.etapa){etapa=+t.dataset.etapa;store.set('etapa',etapa);render()}
-  else if(t.dataset.vol){fv=t.dataset.vol;store.set('fv',fv);render()}
-  else if(t.dataset.edadf){fe=!fe;store.set('fe',fe);render()}
-  else if(t.dataset.cf){cf=t.dataset.cf;store.set('cf',cf);render()}
-  else if(t.dataset.att){const hoy=new Date().toISOString().slice(0,10);const ord={'':'P',P:'A',A:'J',J:''};
-    saveTeamFromView(T=>{const n=T.jug[+t.dataset.att];T.dias[hoy]=T.dias[hoy]||{};const v=ord[T.dias[hoy][n]||''];if(v)T.dias[hoy][n]=v;else delete T.dias[hoy][n];if(!Object.keys(T.dias[hoy]).length)delete T.dias[hoy]})}
-  else if(t.dataset.del){saveTeamFromView(T=>T.jug.splice(+t.dataset.del,1))}
-  else if(t.dataset.themeSet){store.set('theme',t.dataset.themeSet);applyTheme();render()}
-  else if(t.dataset.wipe==='1'){$('#wipe').innerHTML=`<p>Se borran la categoría, los jugadores y la asistencia de este celular. No se puede deshacer.</p><div class="row"><button class="btn" data-wipe="2" style="background:var(--warn)">Sí, borrar todo</button><button class="btn ghost" data-wipe="0">Cancelar</button></div>`}
-  else if(t.dataset.wipe==='2'){try{Object.keys(localStorage).filter(k=>k.startsWith('kpf.')).forEach(k=>localStorage.removeItem(k))}catch(e){}etapa=1;location.hash='#hoy';render()}
-  else if(t.dataset.wipe==='0'){render()}
+  const t=e.target.closest('[data-cancha],[data-etapa],[data-vol],[data-fe],[data-cf],[data-att],[data-del],[data-theme-set],[data-wipe],[data-dia],[data-semana],[data-pick],[data-add],[data-mv],[data-rm],[data-descartar],[data-salir-armar],[data-gdel]');if(!t)return;
+  const ds=t.dataset;
+  if(ds.cancha)abrirCancha(ds.cancha);
+  else if(ds.dia){dia=fromYmd(ds.dia);render()}
+  else if(ds.semana){dia=new Date(dia);dia.setDate(dia.getDate()+(+ds.semana));render()}
+  else if(ds.pick!==undefined){const k=location.hash.slice(8);setPlan(k,ds.pick?{tipo:'modelo',code:ds.pick}:null);location.hash='#t-'+k}
+  else if(ds.add){e.preventDefault();const a=armandoCtx();if(!a)return;const p=planDe(a.k);const f=F[ds.add];const i=p.bloques.findIndex(b=>b.code===ds.add);
+    if(i>=0)p.bloques.splice(i,1);else{let pos=p.bloques.length;const fase=faseDe(ds.add);
+      const last=p.bloques.map(b=>b.fase).lastIndexOf(fase);if(last>=0)pos=last+1;else if(fase==='Entrada en calor')pos=0;
+      p.bloques.splice(pos,0,{code:ds.add,min:minDe(f),fase})}
+    setPlan(a.k,p);const y=window.scrollY;render();window.scrollTo(0,y)}
+  else if(ds.mv){const k=location.hash.slice(7);const p=planDe(k);const i=+ds.i,j=i+(+ds.mv);if(j<0||j>=p.bloques.length)return;[p.bloques[i],p.bloques[j]]=[p.bloques[j],p.bloques[i]];setPlan(k,p);render()}
+  else if(ds.rm!==undefined){const k=location.hash.slice(7);const p=planDe(k);p.bloques.splice(+ds.rm,1);setPlan(k,p);render()}
+  else if(ds.descartar){setPlan(ds.descartar,null);store.del('armando');location.hash='#t-'+ds.descartar}
+  else if(ds.salirArmar){store.del('armando');render()}
+  else if(ds.etapa){etapa=+ds.etapa;store.set('etapa',etapa);render()}
+  else if(ds.vol){fv=ds.vol;store.set('fv',fv);render()}
+  else if(ds.fe!==undefined){store.set('fe2',+ds.fe);render()}
+  else if(ds.cf){cf=ds.cf;store.set('cf',cf);render()}
+  else if(ds.att){const hoy=ymd(new Date());const ord={'':'P',P:'A',A:'J',J:''};const gid=t.closest('[data-team]').dataset.team;
+    saveTeam(gid,T=>{const n=T.jug[+ds.att];T.dias[hoy]=T.dias[hoy]||{};const v=ord[T.dias[hoy][n]||''];if(v)T.dias[hoy][n]=v;else delete T.dias[hoy][n];if(!Object.keys(T.dias[hoy]).length)delete T.dias[hoy]})}
+  else if(ds.del){const gid=t.closest('[data-team]').dataset.team;saveTeam(gid,T=>T.jug.splice(+ds.del,1))}
+  else if(ds.gdel==='1'){$('#gdel').innerHTML=`<p>Se borra el grupo de tu jornada. La asistencia guardada queda en el celular.</p><div class="row"><button class="btn" data-gdel="2" style="background:var(--warn)">Sí, borrar</button><button class="btn ghost" data-gdel="0">Cancelar</button></div>`}
+  else if(ds.gdel==='2'){const id=location.hash.slice(7);saveGrupos(grupos().filter(g=>g.id!==id));location.hash='#grupos'}
+  else if(ds.gdel==='0'){render()}
+  else if(ds.themeSet){store.set('theme',ds.themeSet);applyTheme();render()}
+  else if(ds.wipe==='1'){$('#wipe').innerHTML=`<p>Se borran tus grupos, sesiones armadas, jugadores y asistencia de este celular. No se puede deshacer.</p><div class="row"><button class="btn" data-wipe="2" style="background:var(--warn)">Sí, borrar todo</button><button class="btn ghost" data-wipe="0">Cancelar</button></div>`}
+  else if(ds.wipe==='2'){try{Object.keys(localStorage).filter(k=>k.startsWith('kpf.')).forEach(k=>localStorage.removeItem(k))}catch(e){}etapa=1;location.hash='#hoy';render()}
+  else if(ds.wipe==='0'){render()}
 });
-document.addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(c)store.set('chk'+c.dataset.chk+new Date().toDateString(),c.checked)});
+document.addEventListener('change',e=>{
+  const c=e.target.closest('[data-chk]');if(c)store.set('chk'+c.dataset.chk+ymd(dia),c.checked);
+  const bf=e.target.closest('[data-bf]');if(bf){const k=location.hash.slice(7);const p=planDe(k);const b=p.bloques[+bf.dataset.i];b[bf.dataset.bf]=bf.dataset.bf==='min'?Math.max(1,+bf.value||1):bf.value;setPlan(k,p);render()}
+  const pf=e.target.closest('[data-pf]');if(pf){const k=location.hash.slice(7);const p=planDe(k);p[pf.dataset.pf]=pf.value;setPlan(k,p)}
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fm)cerrarCancha()});
 applyTheme();
 fetch('data.json').then(r=>r.json()).then(j=>{D=j;j.fichas.forEach(f=>F[f.code]=f);j.sesiones.forEach(s=>S[s.code]=s);lastHash=location.hash.slice(1);render()})
