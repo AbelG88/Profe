@@ -231,6 +231,13 @@ const SUBVOL=[['T',1,8,'Conducción'],['T',9,18,'Pase y control'],['T',19,27,'Re
  ['A',1,4,'Técnica básica'],['A',5,7,'Atajadas, salidas y centros'],['A',8,16,'Juego con el pie, comunicación y circuito'],
  ['F',1,8,'Entradas en calor jugadas'],['F',9,16,'Coordinación, agilidad y velocidad'],['F',17,24,'Fuerza, prevención y resistencia']];
 const subvol=c=>{if(F[c]&&F[c].tipo)return F[c].tipo;const n=+c.slice(1);const r=SUBVOL.find(x=>x[0]===c[0]&&n>=x[1]&&n<=x[2]);return r?r[3]:''};
+/* Orden del listado por tipo (pedido de Samuel) */
+const CATS=['Entrada en calor','Drill','Rueda de pases','Rondo','Posesión','Juegos reducidos','Transición','Finalización','Balón parado','Circuito','Físico con pelota','Arquero','Vuelta a la calma'];
+const CAT_CODE={T39:'Circuito',F09:'Circuito',X21:'Circuito',F08:'Vuelta a la calma',F24:'Vuelta a la calma',X19:'Entrada en calor'};
+const CAT_SUB={'Entradas en calor jugadas':'Entrada en calor','Conducción':'Drill','Pase y control':'Drill','Regate y 1 vs 1':'Drill','Juego aéreo y habilidades':'Drill','Rondos':'Rondo','Juegos de posesión':'Posesión','Juegos reducidos y partidos con reglas':'Juegos reducidos','Transiciones y defensa':'Transición','Tiro':'Finalización','Finalización':'Finalización','Coordinación, agilidad y velocidad':'Físico con pelota','Fuerza, prevención y resistencia':'Físico con pelota'};
+const catDe=f=>{if(f.cat)return f.cat;if(CAT_CODE[f.code])return CAT_CODE[f.code];if(f.code[0]==='A')return 'Arquero';if(f.tema==='Pelota parada')return 'Balón parado';
+  const t=subvol(f.code);if(t==='Pase y control'&&/rueda/i.test(f.nombre))return 'Rueda de pases';return CAT_SUB[t]||'Drill'};
+const catIx=f=>{const i=CATS.indexOf(catDe(f));return i<0?CATS.length:i};
 const FASES=['Entrada en calor','Técnica','Juego','Partido','Arqueros','Vuelta a la calma'];
 const faseDe=c=>({F:'Entrada en calor',T:'Técnica',J:'Juego',A:'Arqueros'}[c[0]]);
 const GUIAS=[
@@ -434,7 +441,8 @@ function filtrarEj(){
   const r=D.fichas.filter(f=>enVol(f,fv)&&(!ft||subvol(f.code)===ft)&&(!rg||(f.rango[0]<=rg[1]&&f.rango[1]>=rg[0]))&&
     (!q||(f.code+' '+f.nombre+' '+f.objetivo+' '+f.material+' '+subvol(f.code)).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
   let out=`<p class="note">${r.length} ejercicio${r.length===1?'':'s'}${ft?' de '+esc(ft.toLowerCase()):''}${fe?' para '+ETAPAS[fe].cat:''}</p>`,last='';
-  r.forEach(f=>{const g=volDe(f)+' · '+subvol(f.code);if(g!==last){out+=`<div class="eyebrow" style="margin-top:8px">${esc(g)}</div>`;last=g}out+=itemFicha(f,a&&a.k)});
+  const ix=new Map(D.fichas.map((f,i)=>[f,i]));r.sort((a,b)=>catIx(a)-catIx(b)||ix.get(a)-ix.get(b));
+  r.forEach(f=>{const g=catDe(f);if(g!==last){out+=`<div class="eyebrow" style="margin-top:8px">${esc(g)}</div>`;last=g}out+=itemFicha(f,a&&a.k)});
   $('#res').innerHTML=r.length?out:`<div class="card muted">No hay ejercicios de ese tipo para esa edad. Probá con otra edad u otro tipo.</div>`;
 }
 function vEjercicio(code){
@@ -447,6 +455,7 @@ function vEjercicio(code){
   ${f.img?`<img class="diagram" src="${IMG(f.img)}" alt="Diagrama del ejercicio ${esc(f.nombre)}">`:''}${esX(f)?`<p class="note">Ejercicio agregado. Fuente: ${f.fuente.url?`<a href="${esc(f.fuente.url)}" target="_blank" rel="noopener">${esc(f.fuente.t)}</a>`:esc(f.fuente.t)}</p>`:''}
   <div class="kv"><div><b>Edad</b>${esc(f.edad)}</div><div><b>Jugadores</b>${esc(f.jugadores)}</div><div><b>Tiempo</b>${esc(f.tiempo)}</div><div><b>Espacio</b>${esc(f.espacio)}</div><div class="wide"><b>Material</b>${esc(f.material)}</div></div>
   <div class="say"><b>Decíselo así</b>“${esc(f.decilo)}”</div>
+  ${f.fases&&f.fases.length?`<section class="card stack"><h2>Fases</h2><ol>${f.fases.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`:''}
   <section class="card stack"><h2>Cómo se juega</h2><ol>${f.como.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>
   <section class="card stack"><h2>Variantes</h2><ul>${f.variantes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
   <section class="card stack"><h2>Qué corregir</h2><ul>${f.corregir.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
@@ -588,7 +597,7 @@ function vCharlas(){
 function vMas(){
   const t=(h,n,d)=>`<a class="tile" href="${h}"><span class="t">${n}</span><span class="muted">${d}</span></a>`;
   return `<h1>Más</h1><div class="grid2">
-   ${t('#packs','Packs','Pelota parada, adolescentes y más: sumá ejercicios por temática.')}
+   ${t('#packs','Packs','Pelota parada, futsal, adolescentes y más: sumá ejercicios por temática.')}
    ${t('#setup','Configurar mis grupos','Asistente: qué grupos tenés (Sub-6 a Sub-17) y cuándo entrenan.')}
    ${t('#grupos','Mis grupos y horarios','Categorías, días, horas y lugar de cada entrenamiento.')}
    ${t('#plan','Temporada','Tema de cada mes y qué necesita cada edad.')}

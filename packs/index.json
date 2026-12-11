@@ -32,8 +32,10 @@
   {
    "id": "futsal",
    "nombre": "Futsal",
-   "desc": "Ejercicios y sesiones para fútbol de salón.",
-   "proximamente": true
+   "desc": "8 ejercicios de fútbol de salón para Sub-11 a Sub-15: circulación y rotaciones, ruedas de pases, balón parado y definición.",
+   "archivo": "packs/futsal.json",
+   "pago": true,
+   "codigo": "9d554344904a76ce2ab3e48fde19ec3b2ec3a097d43c02f61324c500c15fdfec"
   }
  ]
 }
